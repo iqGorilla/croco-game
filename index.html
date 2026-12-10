@@ -11,7 +11,7 @@
   <script>
     // =========================================================================
     // ВСТАВЬ ССЫЛКУ НА БАЗУ РЕКОРДОВ (FIREBASE) МЕЖДУ КАВЫЧЕК НИЖЕ:
-    const LEADERBOARD_URL = "https://croco-snap-default-rtdb.europe-west1.firebasedatabase.app/https://croco-snap-default-rtdb.europe-west1.firebasedatabase.app/";
+    const LEADERBOARD_URL = "https://croco-snap-default-rtdb.europe-west1.firebasedatabase.app/";
     // =========================================================================
   </script>
 
@@ -668,7 +668,7 @@
       </div>
     </div>
 
-    <div class="hint-bar" id="hintBar">Тяни кружок у воды справа и отпускай!</div>
+    <div class="hint-bar" id="hintBar">Тяни кружок посередине в воде и отпускай!</div>
 
     <!-- Start screen -->
     <div class="overlay" id="startOverlay">
@@ -813,7 +813,8 @@
 
       // --- Player Identity & Global Leaderboard (Firebase RTDB REST) ---
       const LB_BASE = (LEADERBOARD_URL || '').trim().replace(/\/+$/, '').replace(/\/scores\.json$/i, '');
-      const LB_ENABLED = /^https:\/\/.+/i.test(LB_BASE);
+      const LB_IS_CONSOLE_LINK = /console\.firebase\.google\.com/i.test(LB_BASE);
+      const LB_ENABLED = /^https:\/\/.+/i.test(LB_BASE) && !LB_IS_CONSOLE_LINK;
 
       function initPlayerProfile() {
         const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
@@ -1135,16 +1136,17 @@
       }
 
       function getFixedPadAnchor(playerIndex) {
-        // Positioned higher — right along the waterline for comfortable thumb reach on tall screens.
-        const padY = clamp(waterY + 8, bankY + 26, H - padMaxPull - 32);
         if (gameMode === 1) {
-          return { x: W - Math.max(68, W * 0.18), y: padY };
+          // Centered horizontally in the river, cleanly below the crocodile and high enough for big phones
+          const padY1P = clamp(waterY + (H - waterY) * 0.28, waterY + 48, H - padMaxPull - 38);
+          return { x: W * 0.5, y: padY1P };
         }
         // 2-Player mode: P1 Green on left waterline, P2 Yellow on right waterline
+        const padY2P = clamp(waterY + 18, bankY + 26, H - padMaxPull - 32);
         if (playerIndex === 0) {
-          return { x: Math.max(64, W * 0.18), y: padY };
+          return { x: Math.max(64, W * 0.18), y: padY2P };
         }
-        return { x: W - Math.max(64, W * 0.18), y: padY };
+        return { x: W - Math.max(64, W * 0.18), y: padY2P };
       }
 
       function resize() {
@@ -1459,7 +1461,9 @@
             lbStatus.textContent = `Глобальный рейтинг • игроков в топе: ${res.entries.length}`;
           } else {
             lbStatus.classList.add('warn');
-            lbStatus.textContent = 'Показан только твой рекорд. Чтобы рейтинг стал общим, вставь ссылку базы в самом начале файла index.html.';
+            lbStatus.textContent = LB_IS_CONSOLE_LINK
+              ? 'Вставлена не та ссылка! Нужна ссылка самой базы (заканчивается на firebasedatabase.app), а не адрес сайта console.firebase.'
+              : 'Показан только твой рекорд. Чтобы таблица стала общей для всех, подключи базу Firebase в 14-й строке файла index.html.';
           }
         } catch (err) {
           lbStatus.classList.add('warn');
@@ -1900,7 +1904,7 @@
 
         if (gameMode === 1) {
           crocs = [createCroc(0, 'green', W * 0.5)];
-          hintBar.textContent = 'Тяни кружок у воды справа и отпускай!';
+          hintBar.textContent = 'Тяни кружок посередине в воде и отпускай!';
         } else {
           crocs = [
             createCroc(0, 'green', W * 0.38),
