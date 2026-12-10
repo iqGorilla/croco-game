@@ -3,7 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#13112b" id="metaThemeColor" />
   <title>Croco Snap — Охота в джунглях</title>
+
+  <script>
+    // =========================================================================
+    // ВСТАВЬ ССЫЛКУ НА БАЗУ РЕКОРДОВ (FIREBASE) МЕЖДУ КАВЫЧЕК НИЖЕ:
+    const LEADERBOARD_URL = "https://croco-snap-default-rtdb.europe-west1.firebasedatabase.app/https://croco-snap-default-rtdb.europe-west1.firebasedatabase.app/";
+    // =========================================================================
+  </script>
+
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * {
@@ -15,21 +26,29 @@
       -webkit-user-select: none;
     }
 
+    :root {
+      --app-safe-top: 0px;
+      --app-safe-bottom: 0px;
+    }
+
     html, body {
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
-      background: #0d161b;
+      background: #13112b;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: #fff;
       touch-action: none;
     }
 
     #stage-wrap {
-      position: relative;
+      position: fixed;
+      inset: 0;
       width: 100%;
-      height: 100dvh;
+      height: 100%;
       max-width: 640px;
       margin: 0 auto;
       overflow: hidden;
@@ -51,9 +70,9 @@
     /* HUD */
     .hud {
       position: absolute;
-      top: max(10px, env(safe-area-inset-top));
-      left: 10px;
-      right: 10px;
+      top: max(10px, calc(var(--app-safe-top) + 6px), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 6px), env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
+      right: max(10px, env(safe-area-inset-right));
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -207,7 +226,7 @@
     /* Hint at bottom */
     .hint-bar {
       position: absolute;
-      bottom: max(10px, env(safe-area-inset-bottom));
+      bottom: max(10px, calc(var(--app-safe-bottom) + 8px), env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       padding: 5px 12px;
@@ -649,7 +668,7 @@
       </div>
     </div>
 
-    <div class="hint-bar" id="hintBar">Тяни кружок справа внизу и отпускай!</div>
+    <div class="hint-bar" id="hintBar">Тяни кружок у воды справа и отпускай!</div>
 
     <!-- Start screen -->
     <div class="overlay" id="startOverlay">
@@ -731,25 +750,54 @@
   </div>
 
   <script>
-    // =========================================================================
-    // ГЛОБАЛЬНАЯ ТАБЛИЦА ЛИДЕРОВ (Firebase Realtime Database)
-    // Вставь сюда свою ссылку из Firebase внутрь кавычек!
-    // Пример: const LEADERBOARD_URL = "https://croco-snap-default-rtdb.europe-west1.firebasedatabase.app/";
-    const LEADERBOARD_URL = "";
-    // =========================================================================
-
     (() => {
-      // --- Telegram WebApp setup & swipe-close protection ---
+      // --- Telegram WebApp setup (true fullscreen on iPhone & Android + safe areas) ---
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      const metaThemeColor = document.getElementById('metaThemeColor');
+      let safeTopPx = 0;
+      let safeBottomPx = 0;
+
+      function syncTelegramColors(currentTheme) {
+        const topCol = currentTheme === 'dusk' ? '#13112b' : '#2a8bd4';
+        const botCol = currentTheme === 'dusk' ? '#071c27' : '#0c4e63';
+        document.documentElement.style.background = topCol;
+        document.body.style.background = topCol;
+        if (metaThemeColor) metaThemeColor.setAttribute('content', topCol);
+        if (!tg) return;
+        try {
+          if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor(topCol);
+          if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor(topCol);
+          if (typeof tg.setBottomBarColor === 'function') tg.setBottomBarColor(botCol);
+        } catch (_) {}
+      }
+
+      function applySafeInsets() {
+        let topInset = 0;
+        let botInset = 0;
+        if (tg) {
+          const sa = tg.safeAreaInset || {};
+          const csa = tg.contentSafeAreaInset || {};
+          topInset = (Number(sa.top) || 0) + (Number(csa.top) || 0);
+          botInset = (Number(sa.bottom) || 0) + (Number(csa.bottom) || 0);
+        }
+        safeTopPx = topInset;
+        safeBottomPx = botInset;
+        document.documentElement.style.setProperty('--app-safe-top', `${topInset}px`);
+        document.documentElement.style.setProperty('--app-safe-bottom', `${botInset}px`);
+      }
+
       if (tg) {
         try {
           tg.ready();
           tg.expand();
+          if (typeof tg.requestFullscreen === 'function') {
+            try { tg.requestFullscreen(); } catch (_) {}
+          }
           if (typeof tg.disableVerticalSwipes === 'function') {
             tg.disableVerticalSwipes();
           }
-          tg.setHeaderColor('#16142e');
-          tg.setBackgroundColor('#0d161b');
+          syncTelegramColors('dusk');
+          applySafeInsets();
           const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
           if (user && user.first_name) {
             document.getElementById('welcomeText').textContent =
@@ -1087,17 +1135,16 @@
       }
 
       function getFixedPadAnchor(playerIndex) {
-        // Always in the exact same spot! Safe clearance from screen bottom so pulls never trigger OS/TG swipe.
-        const padY = clamp(H - 96, waterY + 56, H - 76);
+        // Positioned higher — right along the waterline for comfortable thumb reach on tall screens.
+        const padY = clamp(waterY + 8, bankY + 26, H - padMaxPull - 32);
         if (gameMode === 1) {
-          // Fixed on the right side (comfortable thumb spot, never chases the croc)
-          return { x: W - Math.max(76, W * 0.21), y: padY };
+          return { x: W - Math.max(68, W * 0.18), y: padY };
         }
-        // 2-Player mode: P1 Green fixed bottom-left, P2 Yellow fixed bottom-right
+        // 2-Player mode: P1 Green on left waterline, P2 Yellow on right waterline
         if (playerIndex === 0) {
-          return { x: Math.max(68, W * 0.20), y: padY };
+          return { x: Math.max(64, W * 0.18), y: padY };
         }
-        return { x: W - Math.max(68, W * 0.20), y: padY };
+        return { x: W - Math.max(64, W * 0.18), y: padY };
       }
 
       function resize() {
@@ -1308,11 +1355,7 @@
         themeBtn.textContent = theme === 'dusk' ? '🌙' : '☀️';
         pickDusk.classList.toggle('active', theme === 'dusk');
         pickDay.classList.toggle('active', theme === 'day');
-        if (tg) {
-          try {
-            tg.setHeaderColor(theme === 'dusk' ? '#16142e' : '#2a8bd4');
-          } catch (_) {}
-        }
+        syncTelegramColors(theme);
       }
 
       mode1Btn.addEventListener('click', () => { setMode(1); haptic('selection'); });
@@ -1416,7 +1459,7 @@
             lbStatus.textContent = `Глобальный рейтинг • игроков в топе: ${res.entries.length}`;
           } else {
             lbStatus.classList.add('warn');
-            lbStatus.textContent = 'Показан локальный рекорд. Вставь ссылку Firebase в LEADERBOARD_URL в index.html, чтобы рейтинг стал общим для всех.';
+            lbStatus.textContent = 'Показан только твой рекорд. Чтобы рейтинг стал общим, вставь ссылку базы в самом начале файла index.html.';
           }
         } catch (err) {
           lbStatus.classList.add('warn');
@@ -1630,7 +1673,7 @@
         T = clamp(T, 0.88, 2.25);
 
         const rawArc = H * (profile.minArc + Math.random() * (profile.maxArc - profile.minArc));
-        const maxSafeArc = Math.max(90, bankY - H * 0.16);
+        const maxSafeArc = Math.max(90, bankY - Math.max(H * 0.16, safeTopPx + 66));
         const arcH = clamp(rawArc, 62, maxSafeArc);
 
         const landingX = b.fromRight
@@ -1647,8 +1690,8 @@
       function spawnStork() {
         const fromRight = Math.random() < 0.5;
         // Flies high across the upper sky at varied altitudes (reachable only with strong jump!)
-        const minAlt = H * 0.15;
-        const maxAlt = H * 0.34;
+        const minAlt = Math.max(H * 0.16, safeTopPx + 72);
+        const maxAlt = Math.max(minAlt + 42, H * 0.36);
         const baseY = minAlt + Math.random() * (maxAlt - minAlt);
         const speed = W * (0.20 + Math.random() * 0.10);
 
@@ -1857,7 +1900,7 @@
 
         if (gameMode === 1) {
           crocs = [createCroc(0, 'green', W * 0.5)];
-          hintBar.textContent = 'Тяни компактный кружок справа внизу и отпускай!';
+          hintBar.textContent = 'Тяни кружок у воды справа и отпускай!';
         } else {
           crocs = [
             createCroc(0, 'green', W * 0.38),
@@ -3233,8 +3276,30 @@
         requestAnimationFrame(loop);
       }
 
-      window.addEventListener('resize', resize);
-      resize();
+      function handleViewportUpdate() {
+        applySafeInsets();
+        resize();
+        setTimeout(() => {
+          applySafeInsets();
+          resize();
+        }, 160);
+      }
+
+      window.addEventListener('resize', handleViewportUpdate);
+      window.addEventListener('orientationchange', handleViewportUpdate);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', handleViewportUpdate);
+      }
+      if (tg && typeof tg.onEvent === 'function') {
+        try {
+          tg.onEvent('viewportChanged', handleViewportUpdate);
+          tg.onEvent('fullscreenChanged', handleViewportUpdate);
+          tg.onEvent('safeAreaChanged', handleViewportUpdate);
+          tg.onEvent('contentSafeAreaChanged', handleViewportUpdate);
+        } catch (_) {}
+      }
+
+      handleViewportUpdate();
       crocs[0].x = W * 0.5;
       crocs[0].y = waterY + 5;
       syncToggleButtons();
