@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Croco Snap — Охота в джунглях</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d161b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #fff;
+      touch-action: none;
+    }
+
+    #stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 640px;
+      margin: 0 auto;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.7);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* HUD */
+    .hud {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(10, 20, 26, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+
+    .score-num {
+      font-variant-numeric: tabular-nums;
+      color: #ffe082;
+      font-size: 17px;
+    }
+
+    .combo-badge {
+      display: none;
+      font-size: 12px;
+      font-weight: 800;
+      color: #1b1300;
+      background: linear-gradient(135deg, #ffd54f, #ff8f00);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .combo-badge.visible {
+      display: inline-block;
+    }
+
+    .hearts {
+      display: flex;
+      gap: 4px;
+      font-size: 16px;
+      padding: 5px 10px;
+    }
+
+    .hud-right {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(10, 20, 26, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Hint at bottom */
+    .hint-bar {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(10, 20, 26, 0.48);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.88);
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      z-index: 10;
+    }
+    .hint-bar.hidden {
+      opacity: 0;
+    }
+
+    /* Overlay modals */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(8, 15, 20, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 20;
+      transition: opacity 0.25s ease;
+    }
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(180deg, rgba(24, 42, 46, 0.96), rgba(14, 26, 30, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .card-emoji {
+      font-size: 52px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .card h1 {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+    }
+
+    .card p {
+      font-size: 14px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 18px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: rgba(255, 255, 255, 0.55);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffe082;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #43c674, #239b56);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(35, 155, 86, 0.42);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+      filter: brightness(0.95);
+    }
+
+    .theme-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-ghost {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost.active {
+      background: rgba(255, 224, 130, 0.2);
+      border-color: rgba(255, 224, 130, 0.6);
+      color: #ffe082;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="game"></canvas>
+
+    <div class="hud">
+      <div class="hud-left">
+        <div class="pill">
+          <span>🐊</span>
+          <span class="score-num" id="scoreEl">0</span>
+          <span class="combo-badge" id="comboEl">x2</span>
+        </div>
+        <div class="pill hearts" id="heartsEl">❤️❤️❤️❤️❤️</div>
+      </div>
+      <div class="hud-right">
+        <button class="icon-btn" id="themeBtn" title="Сменить время суток">🌙</button>
+        <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
+      </div>
+    </div>
+
+    <div class="hint-bar" id="hintBar">Тяни назад как рогатку и отпускай, чтобы поймать курицу!</div>
+
+    <!-- Start screen -->
+    <div class="overlay" id="startOverlay">
+      <div class="card">
+        <div class="card-emoji">🐊🍗</div>
+        <h1>Croco Snap</h1>
+        <p id="welcomeText">Курочки пасутся у реки и внезапно перепрыгивают на другой берег. Оттягивай крокодила как пружину и хватай их в полёте!</p>
+        <div class="legend">
+          <span>🐔 +10</span>
+          <span>🐓 +20</span>
+          <span>✨ +50 и ❤️</span>
+        </div>
+        <button class="btn-primary" id="startBtn">Начать охоту</button>
+        <div class="theme-row">
+          <button class="btn-ghost active" id="pickDusk">🌙 Сумерки</button>
+          <button class="btn-ghost" id="pickDay">☀️ День</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game over screen -->
+    <div class="overlay hidden" id="overOverlay">
+      <div class="card">
+        <div class="card-emoji">🌅🐊</div>
+        <h1>Курочки удрали!</h1>
+        <p id="overSubtitle">Неплохая охота в джунглях.</p>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Счёт</div>
+            <div class="stat-val" id="finalScore">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Рекорд</div>
+            <div class="stat-val" id="bestScore">0</div>
+          </div>
+        </div>
+        <button class="btn-primary" id="restartBtn">Сыграть ещё раз</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // --- Telegram WebApp setup ---
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+          tg.setHeaderColor('#101c22');
+          tg.setBackgroundColor('#0d161b');
+          const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+          if (user && user.first_name) {
+            document.getElementById('welcomeText').textContent =
+              `${user.first_name}, курочки перепрыгивают речку в джунглях! Оттягивай крокодила как рогатку и лови их в воздухе.`;
+          }
+        } catch (_) {}
+      }
+
+      function haptic(type = 'light') {
+        if (!tg || !tg.HapticFeedback) return;
+        try {
+          if (type === 'success' || type === 'error' || type === 'warning') {
+            tg.HapticFeedback.notificationOccurred(type);
+          } else {
+            tg.HapticFeedback.impactOccurred(type);
+          }
+        } catch (_) {}
+      }
+
+      // --- Web Audio Synthesizer (zero external assets) ---
+      let audioCtx = null;
+      let soundOn = true;
+
+      function ensureAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playSplash(intensity = 1) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const dur = 0.22 * intensity;
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (data.length * 0.35));
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(900, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(260, ctx.currentTime + dur);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.22 * intensity, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        src.connect(filter).connect(gain).connect(ctx.destination);
+        src.start();
+      }
+
+      function playChomp(combo = 1) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // Jaw snap thud
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.09);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+
+        // Reward chime
+        const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+        const freq = notes[Math.min(combo - 1, notes.length - 1)];
+        const chime = ctx.createOscillator();
+        const cGain = ctx.createGain();
+        chime.type = 'sine';
+        chime.frequency.setValueAtTime(freq, now + 0.03);
+        chime.frequency.exponentialRampToValueAtTime(freq * 1.15, now + 0.18);
+        cGain.gain.setValueAtTime(0.16, now + 0.03);
+        cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        chime.connect(cGain).connect(ctx.destination);
+        chime.start(now + 0.03);
+        chime.stop(now + 0.23);
+      }
+
+      function playCluck() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.05);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.11);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      function playMiss() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(130, now + 0.18);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      }
+
+      // --- Canvas & Sizing ---
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      const wrap = document.getElementById('stage-wrap');
+
+      let W = 400, H = 720, DPR = 1;
+      let bankY = 520, waterY = 555, leftBankW = 90, rightBankX = 310;
+      let GRAVITY = 1000;
+
+      function resize() {
+        const rect = wrap.getBoundingClientRect();
+        W = rect.width;
+        H = rect.height;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        bankY = H * 0.72;
+        waterY = H * 0.775;
+        leftBankW = W * 0.22;
+        rightBankX = W * 0.78;
+        GRAVITY = H * 1.42;
+
+        if (croc && croc.state === 'water') {
+          croc.x = clamp(croc.x, leftBankW + 34, rightBankX - 34);
+          croc.y = waterY + 6;
+        }
+      }
+
+      function clamp(v, lo, hi) {
+        return Math.max(lo, Math.min(hi, v));
+      }
+
+      // --- Game State ---
+      const MAX_HEARTS = 5;
+      let theme = 'dusk'; // 'dusk' | 'day'
+      let running = false;
+      let score = 0;
+      let best = Number(localStorage.getItem('croco_snap_best') || 0);
+      let hearts = MAX_HEARTS;
+      let combo = 0;
+      let time = 0;
+      let shakeTime = 0;
+      let hitstop = 0;
+      let firstJumpDone = false;
+
+      // Ambient scenery
+      const fireflies = Array.from({ length: 18 }, () => ({
+        x: Math.random(),
+        y: 0.12 + Math.random() * 0.56,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.4 + Math.random() * 0.7,
+        size: 1.5 + Math.random() * 2.2
+      }));
+
+      const clouds = Array.from({ length: 4 }, (_, i) => ({
+        x: (i / 4) + Math.random() * 0.2,
+        y: 0.1 + Math.random() * 0.18,
+        w: 0.18 + Math.random() * 0.14,
+        speed: 0.008 + Math.random() * 0.008
+      }));
+
+      const particles = [];
+      const floatTexts = [];
+      const ripples = [];
+      const chickens = [];
+
+      // Crocodile
+      const croc = {
+        x: 200,
+        y: 560,
+        vx: 0,
+        vy: 0,
+        angle: -Math.PI / 2,
+        state: 'water', // 'water' | 'air'
+        jawOpen: 0,     // 0..1
+        chompTimer: 0,
+        caughtInJump: 0,
+        cooldown: 0
+      };
+
+      // Slingshot Drag State
+      const drag = {
+        active: false,
+        pointerId: null,
+        startX: 0,
+        startY: 0,
+        curX: 0,
+        curY: 0,
+        vx: 0,
+        vy: 0,
+        power: 0,
+        valid: false
+      };
+
+      let spawnTimer = 0.6;
+      let jumpDecisionTimer = 1.1;
+
+      // --- UI refs ---
+      const scoreEl = document.getElementById('scoreEl');
+      const comboEl = document.getElementById('comboEl');
+      const heartsEl = document.getElementById('heartsEl');
+      const hintBar = document.getElementById('hintBar');
+      const startOverlay = document.getElementById('startOverlay');
+      const overOverlay = document.getElementById('overOverlay');
+      const finalScoreEl = document.getElementById('finalScore');
+      const bestScoreEl = document.getElementById('bestScore');
+      const overSubtitle = document.getElementById('overSubtitle');
+      const themeBtn = document.getElementById('themeBtn');
+      const soundBtn = document.getElementById('soundBtn');
+      const pickDusk = document.getElementById('pickDusk');
+      const pickDay = document.getElementById('pickDay');
+
+      function updateHud() {
+        scoreEl.textContent = score;
+        if (combo >= 2) {
+          comboEl.textContent = `x${combo}`;
+          comboEl.classList.add('visible');
+        } else {
+          comboEl.classList.remove('visible');
+        }
+        heartsEl.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🖤'.repeat(Math.max(0, MAX_HEARTS - hearts));
+      }
+
+      function setTheme(next) {
+        theme = next;
+        themeBtn.textContent = theme === 'dusk' ? '🌙' : '☀️';
+        pickDusk.classList.toggle('active', theme === 'dusk');
+        pickDay.classList.toggle('active', theme === 'day');
+        if (tg) {
+          try {
+            tg.setHeaderColor(theme === 'dusk' ? '#16142e' : '#3595d6');
+          } catch (_) {}
+        }
+      }
+
+      themeBtn.addEventListener('click', () => {
+        setTheme(theme === 'dusk' ? 'day' : 'dusk');
+        haptic('light');
+      });
+      pickDusk.addEventListener('click', () => setTheme('dusk'));
+      pickDay.addEventListener('click', () => setTheme('day'));
+
+      soundBtn.addEventListener('click', () => {
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? '🔊' : '🔇';
+        if (soundOn) ensureAudio();
+      });
+
+      // --- Effects helpers ---
+      function spawnSplash(x, y, count = 16, power = 1) {
+        for (let i = 0; i < count; i++) {
+          const ang = -Math.PI * (0.12 + Math.random() * 0.76);
+          const spd = (120 + Math.random() * 220) * power;
+          particles.push({
+            kind: 'drop',
+            x: x + (Math.random() - 0.5) * 28,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 2.5 + Math.random() * 4,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8,
+            color: theme === 'dusk' ? '#7ce8ff' : '#d4f7ff'
+          });
+        }
+        ripples.push({ x, y: waterY + 4, r: 10, maxR: 58 * power, life: 0.65, maxLife: 0.65 });
+      }
+
+      function spawnFeathers(x, y, mainColor, isGold) {
+        for (let i = 0; i < (isGold ? 20 : 13); i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 70 + Math.random() * 190;
+          particles.push({
+            kind: isGold && i % 2 === 0 ? 'star' : 'feather',
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 60,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 9,
+            r: 5 + Math.random() * 4,
+            life: 0.65 + Math.random() * 0.45,
+            maxLife: 1.1,
+            color: isGold ? '#ffd54f' : (i % 3 === 0 ? '#ff6f61' : mainColor)
+          });
+        }
+      }
+
+      function addFloatText(x, y, text, color = '#ffe082', size = 20) {
+        floatTexts.push({ x, y, text, color, size, life: 0.95, maxLife: 0.95 });
+      }
+
+      // --- Chicken logic ---
+      function spawnChicken() {
+        const grazingCount = chickens.filter(c => c.state === 'graze' || c.state === 'telegraph').length;
+        if (grazingCount >= 4) return;
+
+        // Mostly left bank; once score >= 60 occasionally right bank too for extra spice
+        const fromRight = score >= 60 && Math.random() < 0.25;
+        const r = Math.random();
+        let type = 'normal';
+        if (r < 0.11) type = 'gold';
+        else if (r < 0.36 && score >= 20) type = 'fast';
+
+        const startX = fromRight
+          ? W + 18
+          : -18;
+        const targetGrazeX = fromRight
+          ? rightBankX + 18 + Math.random() * (W - rightBankX - 38)
+          : 18 + Math.random() * (leftBankW - 36);
+
+        chickens.push({
+          type,
+          fromRight,
+          x: startX,
+          y: bankY - 12,
+          targetX: targetGrazeX,
+          vx: 0,
+          vy: 0,
+          state: 'enter', // 'enter' | 'graze' | 'telegraph' | 'jump' | 'escape'
+          timer: 0.6 + Math.random() * 1.4,
+          peckPhase: Math.random() * Math.PI * 2,
+          wingPhase: 0,
+          dir: fromRight ? -1 : 1,
+          crouch: 0
+        });
+      }
+
+      function launchChicken(c) {
+        c.state = 'jump';
+        c.crouch = 0;
+
+        const diffScale = Math.min(1, score / 260);
+        let flightTime;
+        if (c.type === 'fast') {
+          flightTime = 1.08 + Math.random() * 0.22 - diffScale * 0.12;
+        } else if (c.type === 'gold') {
+          flightTime = 1.42 + Math.random() * 0.25;
+        } else {
+          flightTime = 1.28 + Math.random() * 0.45 - diffScale * 0.16;
+        }
+        flightTime = clamp(flightTime, 0.95, 1.85);
+
+        const landingX = c.fromRight
+          ? 14 + Math.random() * (leftBankW - 28)
+          : rightBankX + 14 + Math.random() * (W - rightBankX - 28);
+        const landingY = bankY - 12;
+
+        c.vx = (landingX - c.x) / flightTime;
+        c.vy = (landingY - c.y - 0.5 * GRAVITY * flightTime * flightTime) / flightTime;
+        c.dir = c.vx >= 0 ? 1 : -1;
+      }
+
+      // --- Slingshot physics ---
+      function computeLaunchFromDrag() {
+        const dx = drag.startX - drag.curX;
+        const dy = drag.startY - drag.curY;
+        const maxPull = Math.min(W, H) * 0.34;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 14 || dy < 12) {
+          drag.valid = false;
+          drag.power = 0;
+          return;
+        }
+
+        const clamped = Math.min(dist, maxPull);
+        const norm = clamped / maxPull; // 0..1
+        const ux = dx / dist;
+        const uy = dy / dist;
+
+        // Prevent launching almost horizontally into the riverbank
+        const safeUy = Math.min(uy, -0.28);
+        const mag = Math.hypot(ux, safeUy);
+        const nx = ux / mag;
+        const ny = safeUy / mag;
+
+        const minSpeed = H * 0.52;
+        const maxSpeed = Math.max(H * 1.42, W * 0.95);
+        const speed = minSpeed + (maxSpeed - minSpeed) * Math.pow(norm, 0.92);
+
+        drag.vx = nx * speed;
+        drag.vy = ny * speed;
+        drag.power = norm;
+        drag.valid = true;
+      }
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!running) return;
+        ensureAudio();
+        if (croc.state !== 'water' || croc.cooldown > 0) return;
+
+        const p = getCanvasPoint(e);
+        drag.active = true;
+        drag.pointerId = e.pointerId;
+        drag.startX = p.x;
+        drag.startY = p.y;
+        drag.curX = p.x;
+        drag.curY = p.y;
+        drag.valid = false;
+        drag.power = 0;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drag.active || e.pointerId !== drag.pointerId) return;
+        const p = getCanvasPoint(e);
+        drag.curX = p.x;
+        drag.curY = p.y;
+        computeLaunchFromDrag();
+      });
+
+      function endDrag(e) {
+        if (!drag.active || e.pointerId !== drag.pointerId) return;
+        drag.active = false;
+        drag.pointerId = null;
+
+        if (drag.valid && croc.state === 'water') {
+          croc.state = 'air';
+          croc.vx = drag.vx;
+          croc.vy = drag.vy;
+          croc.caughtInJump = 0;
+          croc.jawOpen = 1;
+          spawnSplash(croc.x, waterY, 18, 0.8 + drag.power * 0.6);
+          playSplash(0.85 + drag.power * 0.45);
+          haptic('medium');
+          if (!firstJumpDone) {
+            firstJumpDone = true;
+            hintBar.classList.add('hidden');
+          }
+        }
+        drag.valid = false;
+        drag.power = 0;
+      }
+
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // --- Start / Reset ---
+      function startGame() {
+        ensureAudio();
+        score = 0;
+        hearts = MAX_HEARTS;
+        combo = 0;
+        shakeTime = 0;
+        hitstop = 0;
+        firstJumpDone = false;
+        chickens.length = 0;
+        particles.length = 0;
+        floatTexts.length = 0;
+        ripples.length = 0;
+
+        croc.x = W * 0.5;
+        croc.y = waterY + 6;
+        croc.vx = 0;
+        croc.vy = 0;
+        croc.state = 'water';
+        croc.jawOpen = 0;
+        croc.chompTimer = 0;
+        croc.cooldown = 0;
+
+        spawnTimer = 0.2;
+        jumpDecisionTimer = 1.0;
+
+        // Pre-populate 2 chickens on the bank
+        for (let i = 0; i < 2; i++) spawnChicken();
+
+        running = true;
+        updateHud();
+        hintBar.classList.remove('hidden');
+        startOverlay.classList.add('hidden');
+        overOverlay.classList.add('hidden');
+        haptic('light');
+      }
+
+      function endGame() {
+        running = false;
+        drag.active = false;
+        if (score > best) {
+          best = score;
+          localStorage.setItem('croco_snap_best', String(best));
+          overSubtitle.textContent = 'Новый личный рекорд в джунглях!';
+        } else {
+          overSubtitle.textContent = 'Хитрые курицы прорвались через реку.';
+        }
+        finalScoreEl.textContent = score;
+        bestScoreEl.textContent = best;
+        overOverlay.classList.remove('hidden');
+        haptic('error');
+      }
+
+      document.getElementById('startBtn').addEventListener('click', startGame);
+      document.getElementById('restartBtn').addEventListener('click', startGame);
+
+      // --- Update Loop ---
+      function update(dt) {
+        time += dt;
+
+        // Clouds drift
+        for (const cl of clouds) {
+          cl.x += cl.speed * dt;
+          if (cl.x > 1.25) cl.x = -0.25;
+        }
+
+        if (hitstop > 0) {
+          hitstop -= dt;
+          return;
+        }
+
+        if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          if (p.kind === 'drop') {
+            p.vy += GRAVITY * 0.72 * dt;
+          } else {
+            p.vy += GRAVITY * 0.16 * dt;
+            p.vx *= 0.985;
+            p.rot += p.vrot * dt;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.life -= dt;
+          if (rp.life <= 0) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          const t = 1 - rp.life / rp.maxLife;
+          rp.r = 10 + (rp.maxR - 10) * t;
+        }
+
+        for (let i = floatTexts.length - 1; i >= 0; i--) {
+          const ft = floatTexts[i];
+          ft.life -= dt;
+          ft.y -= 48 * dt;
+          if (ft.life <= 0) floatTexts.splice(i, 1);
+        }
+
+        if (!running) return;
+
+        // Spawning & jump decisions
+        const diff = Math.min(1, score / 280);
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnChicken();
+          spawnTimer = 1.45 - diff * 0.65 + Math.random() * 0.9;
+        }
+
+        jumpDecisionTimer -= dt;
+        if (jumpDecisionTimer <= 0) {
+          const ready = chickens.filter(c => c.state === 'graze');
+          const flying = chickens.filter(c => c.state === 'jump' || c.state === 'telegraph').length;
+          const maxSimultaneous = score >= 120 ? 3 : (score >= 40 ? 2 : 1);
+          if (ready.length > 0 && flying < maxSimultaneous) {
+            const pick = ready[Math.floor(Math.random() * ready.length)];
+            pick.state = 'telegraph';
+            pick.timer = 0.68 - diff * 0.14 + Math.random() * 0.22;
+            playCluck();
+          }
+          jumpDecisionTimer = 0.85 - diff * 0.35 + Math.random() * 0.75;
+        }
+
+        // Update Crocodile
+        if (croc.cooldown > 0) croc.cooldown -= dt;
+        if (croc.chompTimer > 0) croc.chompTimer -= dt;
+
+        if (croc.state === 'water') {
+          const bob = Math.sin(time * 2.6) * 3.5;
+          croc.y = waterY + 6 + bob;
+          if (drag.active && drag.valid) {
+            croc.angle = Math.atan2(drag.vy, drag.vx);
+            croc.jawOpen = clamp(drag.power * 0.9, 0.15, 0.95);
+          } else {
+            croc.jawOpen = Math.max(0, croc.jawOpen - dt * 5);
+            croc.angle = 0;
+          }
+        } else if (croc.state === 'air') {
+          croc.vy += GRAVITY * dt;
+          croc.x += croc.vx * dt;
+          croc.y += croc.vy * dt;
+          croc.angle = Math.atan2(croc.vy, croc.vx);
+
+          // Bounce softly off side walls
+          if (croc.x < 24) {
+            croc.x = 24;
+            croc.vx = Math.abs(croc.vx) * 0.6;
+          } else if (croc.x > W - 24) {
+            croc.x = W - 24;
+            croc.vx = -Math.abs(croc.vx) * 0.6;
+          }
+
+          // Check catches
+          const headX = croc.x + Math.cos(croc.angle) * 20;
+          const headY = croc.y + Math.sin(croc.angle) * 20;
+          const catchRadius = Math.max(38, Math.min(W, H) * 0.085);
+
+          for (let i = chickens.length - 1; i >= 0; i--) {
+            const c = chickens[i];
+            if (c.state !== 'jump') continue;
+            const dHead = Math.hypot(c.x - headX, c.y - headY);
+            const dBody = Math.hypot(c.x - croc.x, c.y - croc.y);
+            if (dHead < catchRadius || dBody < catchRadius * 0.85) {
+              // Caught!
+              croc.caughtInJump++;
+              croc.chompTimer = 0.22;
+              croc.jawOpen = 0;
+              combo++;
+
+              const basePts = c.type === 'gold' ? 50 : (c.type === 'fast' ? 20 : 10);
+              const mult = Math.min(5, 1 + Math.floor((combo - 1) / 2));
+              const gained = basePts * mult;
+              score += gained;
+
+              if (c.type === 'gold' && hearts < MAX_HEARTS) {
+                hearts++;
+                addFloatText(c.x, c.y - 26, '+1 ❤️', '#ff80ab', 18);
+              }
+
+              const col = c.type === 'gold' ? '#ffd54f' : (c.type === 'fast' ? '#ff9e64' : '#ffffff');
+              spawnFeathers(c.x, c.y, col, c.type === 'gold');
+              addFloatText(
+                c.x,
+                c.y - 4,
+                croc.caughtInJump > 1 ? `ДВОЙНОЙ! +${gained}` : `+${gained}`,
+                c.type === 'gold' ? '#ffe082' : '#9cff9c',
+                croc.caughtInJump > 1 ? 22 : 19
+              );
+
+              chickens.splice(i, 1);
+              playChomp(combo);
+              haptic(c.type === 'gold' || croc.caughtInJump > 1 ? 'heavy' : 'success');
+              shakeTime = 0.14;
+              hitstop = 0.038;
+              updateHud();
+            }
+          }
+
+          // Splash back into water
+          if (croc.y >= waterY + 6 && croc.vy > 0) {
+            croc.state = 'water';
+            croc.x = clamp(croc.x, leftBankW + 30, rightBankX - 30);
+            croc.y = waterY + 6;
+            croc.vx = 0;
+            croc.vy = 0;
+            croc.cooldown = 0.1;
+            if (croc.caughtInJump === 0) {
+              combo = 0;
+              updateHud();
+            }
+            spawnSplash(croc.x, waterY, 20, 1.15);
+            playSplash(1.1);
+            haptic('light');
+          }
+        }
+
+        // Update Chickens
+        for (let i = chickens.length - 1; i >= 0; i--) {
+          const c = chickens[i];
+          if (c.state === 'enter') {
+            const speed = 62;
+            const dx = c.targetX - c.x;
+            if (Math.abs(dx) < 4) {
+              c.x = c.targetX;
+              c.state = 'graze';
+              c.timer = 0.8 + Math.random() * 1.4;
+            } else {
+              c.x += Math.sign(dx) * speed * dt;
+              c.dir = Math.sign(dx);
+              c.peckPhase += dt * 10;
+            }
+          } else if (c.state === 'graze') {
+            c.peckPhase += dt * 5.2;
+            c.timer -= dt;
+            if (c.timer <= 0) {
+              // Pick a new little pecking spot on its bank
+              c.targetX = c.fromRight
+                ? rightBankX + 16 + Math.random() * (W - rightBankX - 34)
+                : 16 + Math.random() * (leftBankW - 34);
+              c.timer = 1.0 + Math.random() * 1.5;
+            }
+            const dx = c.targetX - c.x;
+            if (Math.abs(dx) > 3) {
+              c.x += Math.sign(dx) * 32 * dt;
+              c.dir = Math.sign(dx);
+            } else {
+              c.dir = c.fromRight ? -1 : 1;
+            }
+          } else if (c.state === 'telegraph') {
+            c.timer -= dt;
+            c.dir = c.fromRight ? -1 : 1;
+            c.crouch = Math.min(1, c.crouch + dt * 3);
+            if (c.timer <= 0) {
+              launchChicken(c);
+            }
+          } else if (c.state === 'jump') {
+            c.vy += GRAVITY * dt;
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+            c.wingPhase += dt * 26;
+
+            // Landed on opposite bank?
+            const reachedOtherBank = c.fromRight
+              ? (c.x <= leftBankW && c.y >= bankY - 12 && c.vy > 0)
+              : (c.x >= rightBankX && c.y >= bankY - 12 && c.vy > 0);
+
+            if (reachedOtherBank) {
+              c.y = bankY - 12;
+              c.state = 'escape';
+              c.vx = (c.fromRight ? -1 : 1) * 115;
+              c.vy = 0;
+              hearts--;
+              combo = 0;
+              shakeTime = 0.16;
+              addFloatText(c.x, c.y - 24, 'Ушла!', '#ff8a80', 17);
+              playMiss();
+              haptic('warning');
+              updateHud();
+              if (hearts <= 0) {
+                endGame();
+              }
+            } else if (c.y > H + 40) {
+              chickens.splice(i, 1);
+            }
+          } else if (c.state === 'escape') {
+            c.x += c.vx * dt;
+            c.peckPhase += dt * 16;
+            if (c.x < -40 || c.x > W + 40) {
+              chickens.splice(i, 1);
+            }
+          }
+        }
+      }
+
+      // --- Drawing ---
+      function drawSkyAndJungle() {
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, waterY);
+        if (theme === 'dusk') {
+          skyGrad.addColorStop(0, '#13112b');
+          skyGrad.addColorStop(0.42, '#2d234d');
+          skyGrad.addColorStop(0.76, '#874356');
+          skyGrad.addColorStop(1, '#e68a5c');
+        } else {
+          skyGrad.addColorStop(0, '#2a8bd4');
+          skyGrad.addColorStop(0.55, '#6ec5e9');
+          skyGrad.addColorStop(1, '#c7f0d8');
+        }
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Moon / Sun
+        const orbX = W * 0.72;
+        const orbY = H * 0.21;
+        const orbR = Math.min(W, H) * 0.085;
+        const glow = ctx.createRadialGradient(orbX, orbY, orbR * 0.2, orbX, orbY, orbR * 2.6);
+        if (theme === 'dusk') {
+          glow.addColorStop(0, 'rgba(255, 224, 150, 0.95)');
+          glow.addColorStop(0.35, 'rgba(255, 175, 115, 0.35)');
+          glow.addColorStop(1, 'rgba(255, 140, 100, 0)');
+        } else {
+          glow.addColorStop(0, 'rgba(255, 250, 200, 1)');
+          glow.addColorStop(0.4, 'rgba(255, 236, 140, 0.4)');
+          glow.addColorStop(1, 'rgba(255, 236, 140, 0)');
+        }
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(orbX, orbY, orbR * 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = theme === 'dusk' ? '#fff0c2' : '#fff8cf';
+        ctx.beginPath();
+        ctx.arc(orbX, orbY, orbR * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Soft drifting clouds
+        ctx.fillStyle = theme === 'dusk' ? 'rgba(255, 195, 170, 0.14)' : 'rgba(255, 255, 255, 0.45)';
+        for (const cl of clouds) {
+          const cx = cl.x * W;
+          const cy = cl.y * H;
+          const cw = cl.w * W;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, cw * 0.5, 14, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx - cw * 0.22, cy + 5, cw * 0.32, 11, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx + cw * 0.24, cy + 4, cw * 0.3, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Distant jungle hills silhouette
+        ctx.fillStyle = theme === 'dusk' ? '#1c2b33' : '#3a7d5c';
+        ctx.beginPath();
+        ctx.moveTo(0, waterY);
+        for (let x = 0; x <= W; x += 24) {
+          const hOff = Math.sin(x * 0.015 + 0.8) * 28 + Math.cos(x * 0.032) * 14;
+          ctx.lineTo(x, bankY - 58 - hOff);
+        }
+        ctx.lineTo(W, waterY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Midground palm / canopy silhouettes
+        ctx.fillStyle = theme === 'dusk' ? '#132425' : '#266347';
+        ctx.beginPath();
+        ctx.moveTo(0, waterY);
+        for (let x = 0; x <= W; x += 18) {
+          const hOff = Math.sin(x * 0.028 + 2.2) * 18 + Math.cos(x * 0.06) * 9;
+          ctx.lineTo(x, bankY - 22 - hOff);
+        }
+        ctx.lineTo(W, waterY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Hanging jungle vines on top edges
+        drawVine(W * 0.06, H * 0.27, 0.2);
+        drawVine(W * 0.14, H * 0.19, 1.4);
+        drawVine(W * 0.92, H * 0.25, 2.3);
+        drawVine(W * 0.84, H * 0.16, 3.6);
+
+        // Fireflies (dusk) or glowing motes (day)
+        for (const f of fireflies) {
+          const fx = (f.x + Math.sin(time * f.speed + f.phase) * 0.035) * W;
+          const fy = (f.y + Math.cos(time * f.speed * 0.8 + f.phase) * 0.025) * H;
+          const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(time * 3.2 + f.phase));
+          ctx.fillStyle = theme === 'dusk'
+            ? `rgba(220, 255, 130, ${alpha.toFixed(2)})`
+            : `rgba(255, 255, 210, ${(alpha * 0.45).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(fx, fy, f.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawVine(x, len, phase) {
+        const sway = Math.sin(time * 1.3 + phase) * 10;
+        ctx.strokeStyle = theme === 'dusk' ? '#10261e' : '#1d5c3a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x, -4);
+        ctx.quadraticCurveTo(x + sway * 0.6, len * 0.5, x + sway, len);
+        ctx.stroke();
+
+        ctx.fillStyle = theme === 'dusk' ? '#173a2c' : '#2c7d4d';
+        for (let t = 0.25; t <= 0.95; t += 0.22) {
+          const lx = x + sway * t;
+          const ly = len * t;
+          const side = Math.round(t * 10) % 2 === 0 ? 1 : -1;
+          ctx.beginPath();
+          ctx.ellipse(lx + side * 7, ly, 8, 3.5, side * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawBanksAndRiverBack() {
+        // River body
+        const riverGrad = ctx.createLinearGradient(0, waterY - 8, 0, H);
+        if (theme === 'dusk') {
+          riverGrad.addColorStop(0, '#1e5b6e');
+          riverGrad.addColorStop(0.35, '#123e52');
+          riverGrad.addColorStop(1, '#081f2b');
+        } else {
+          riverGrad.addColorStop(0, '#32b3c4');
+          riverGrad.addColorStop(0.45, '#198ca3');
+          riverGrad.addColorStop(1, '#0e586e');
+        }
+        ctx.fillStyle = riverGrad;
+        ctx.fillRect(0, waterY - 4, W, H - waterY + 4);
+
+        // Shimmer lines on water
+        ctx.strokeStyle = theme === 'dusk' ? 'rgba(255, 198, 130, 0.18)' : 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 2;
+        for (let row = 0; row < 5; row++) {
+          const y = waterY + 12 + row * ((H - waterY - 18) / 5);
+          const offset = ((time * (18 + row * 5)) % W);
+          for (let k = -1; k <= 2; k++) {
+            const sx = leftBankW + ((k * 130 + offset) % (W * 0.72));
+            ctx.beginPath();
+            ctx.moveTo(sx, y);
+            ctx.lineTo(sx + 34 - row * 3, y);
+            ctx.stroke();
+          }
+        }
+
+        // Ripples
+        for (const rp of ripples) {
+          const a = (rp.life / rp.maxLife) * 0.55;
+          ctx.strokeStyle = `rgba(210, 248, 255, ${a.toFixed(2)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.24, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Left bank
+        drawBank(0, leftBankW, true);
+        // Right bank
+        drawBank(rightBankX, W - rightBankX, false);
+      }
+
+      function drawBank(x, w, isLeft) {
+        // Mud / soil base
+        ctx.fillStyle = theme === 'dusk' ? '#2c221e' : '#5e442f';
+        ctx.beginPath();
+        if (isLeft) {
+          ctx.moveTo(0, bankY);
+          ctx.lineTo(w, bankY);
+          ctx.quadraticCurveTo(w + 14, bankY + 26, w - 6, H);
+          ctx.lineTo(0, H);
+        } else {
+          ctx.moveTo(x, bankY);
+          ctx.lineTo(W, bankY);
+          ctx.lineTo(W, H);
+          ctx.lineTo(x + 6, H);
+          ctx.quadraticCurveTo(x - 14, bankY + 26, x, bankY);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Lush grass top
+        const grassGrad = ctx.createLinearGradient(0, bankY - 8, 0, bankY + 22);
+        if (theme === 'dusk') {
+          grassGrad.addColorStop(0, '#3e7d47');
+          grassGrad.addColorStop(1, '#20472b');
+        } else {
+          grassGrad.addColorStop(0, '#68c24e');
+          grassGrad.addColorStop(1, '#368536');
+        }
+        ctx.fillStyle = grassGrad;
+        ctx.beginPath();
+        if (isLeft) {
+          ctx.moveTo(0, bankY - 2);
+          ctx.lineTo(w - 4, bankY - 2);
+          ctx.quadraticCurveTo(w + 10, bankY + 8, w - 2, bankY + 18);
+          ctx.lineTo(0, bankY + 18);
+        } else {
+          ctx.moveTo(x + 4, bankY - 2);
+          ctx.lineTo(W, bankY - 2);
+          ctx.lineTo(W, bankY + 18);
+          ctx.lineTo(x + 2, bankY + 18);
+          ctx.quadraticCurveTo(x - 10, bankY + 8, x + 4, bankY - 2);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Grass blades
+        ctx.strokeStyle = theme === 'dusk' ? '#529c59' : '#85db5e';
+        ctx.lineWidth = 2;
+        const step = 13;
+        for (let gx = x + 6; gx < x + w - 6; gx += step) {
+          ctx.beginPath();
+          ctx.moveTo(gx, bankY);
+          ctx.lineTo(gx + Math.sin(time * 2 + gx) * 3, bankY - 7);
+          ctx.stroke();
+        }
+      }
+
+      function drawTrajectoryPreview() {
+        if (!drag.active || !drag.valid || croc.state !== 'water') return;
+
+        // Slingshot band visual around croc
+        const pullLen = 18 + drag.power * 34;
+        const backX = croc.x - Math.cos(croc.angle) * pullLen;
+        const backY = croc.y - Math.sin(croc.angle) * pullLen;
+
+        ctx.strokeStyle = 'rgba(255, 224, 130, 0.55)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(croc.x, croc.y);
+        ctx.lineTo(backX, backY);
+        ctx.stroke();
+
+        // Power ring
+        ctx.fillStyle = `rgba(255, ${Math.round(230 - drag.power * 130)}, 80, 0.85)`;
+        ctx.beginPath();
+        ctx.arc(backX, backY, 6 + drag.power * 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Parabolic dots
+        const steps = 12;
+        for (let i = 1; i <= steps; i++) {
+          const t = i * 0.052;
+          const px = croc.x + drag.vx * t;
+          const py = croc.y + drag.vy * t + 0.5 * GRAVITY * t * t;
+          if (py > waterY + 10) break;
+          const alpha = (1 - i / (steps + 2)) * 0.88;
+          ctx.fillStyle = `rgba(255, 240, 175, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(2.2, 5.2 - i * 0.25), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawCrocodile() {
+        ctx.save();
+        ctx.translate(croc.x, croc.y);
+
+        const bodyColor = '#3fa34d';
+        const darkGreen = '#246b31';
+        const bellyColor = '#c5e898';
+
+        if (croc.state === 'water') {
+          // Slight recoil while pulling
+          if (drag.active && drag.valid) {
+            ctx.translate(-Math.cos(croc.angle) * drag.power * 10, -Math.sin(croc.angle) * drag.power * 7);
+          }
+
+          // Submerged body shadow
+          ctx.fillStyle = 'rgba(10, 40, 28, 0.55)';
+          ctx.beginPath();
+          ctx.ellipse(0, 6, 36, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Back scales peeking above surface
+          ctx.fillStyle = darkGreen;
+          for (let sx = -24; sx <= 16; sx += 10) {
+            ctx.beginPath();
+            ctx.arc(sx, -1, 5.5, Math.PI, 0);
+            ctx.fill();
+          }
+
+          // Snout & head floating
+          ctx.fillStyle = bodyColor;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 32, 10, 0, Math.PI, 0);
+          ctx.fill();
+
+          // Eyes peeking out, looking toward aim
+          const lookX = drag.active && drag.valid ? Math.cos(croc.angle) * 2.5 : 0;
+          const lookY = drag.active && drag.valid ? Math.sin(croc.angle) * 2.5 : -1;
+
+          for (const ex of [-9, 9]) {
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.arc(ex, -8, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fff59d';
+            ctx.beginPath();
+            ctx.arc(ex, -8.5, 5.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#111';
+            ctx.beginPath();
+            ctx.ellipse(ex + lookX, -8.5 + lookY, 1.8, 3.6, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // Leaping crocodile!
+          ctx.rotate(croc.angle);
+          const flipY = Math.cos(croc.angle) < 0 ? -1 : 1;
+          ctx.scale(1, flipY);
+
+          // Tail
+          const wag = Math.sin(time * 22) * 5;
+          ctx.fillStyle = darkGreen;
+          ctx.beginPath();
+          ctx.moveTo(-18, -4);
+          ctx.quadraticCurveTo(-36, wag, -50, wag * 0.8);
+          ctx.quadraticCurveTo(-34, 8 + wag * 0.4, -16, 8);
+          ctx.closePath();
+          ctx.fill();
+
+          // Legs tucked
+          ctx.fillStyle = darkGreen;
+          ctx.beginPath();
+          ctx.ellipse(-12, 11, 7, 4, 0.5, 0, Math.PI * 2);
+          ctx.ellipse(6, 11, 7, 4, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Torso
+          ctx.fillStyle = bodyColor;
+          ctx.beginPath();
+          ctx.ellipse(-4, 0, 24, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Belly stripe
+          ctx.fillStyle = bellyColor;
+          ctx.beginPath();
+          ctx.ellipse(-2, 6, 18, 5, 0, 0, Math.PI);
+          ctx.fill();
+
+          // Dorsal ridges
+          ctx.fillStyle = darkGreen;
+          for (let rx = -20; rx <= 6; rx += 8) {
+            ctx.beginPath();
+            ctx.moveTo(rx - 3, -10);
+            ctx.lineTo(rx, -16);
+            ctx.lineTo(rx + 4, -10);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Jaws (open in flight, snap shut on chomp)
+          const jawAngle = croc.chompTimer > 0 ? 0.06 : 0.46;
+
+          // Lower jaw
+          ctx.save();
+          ctx.translate(12, 2);
+          ctx.rotate(jawAngle * 0.85);
+          ctx.fillStyle = bodyColor;
+          ctx.beginPath();
+          ctx.roundRect(0, -3, 24, 8, 4);
+          ctx.fill();
+          // Teeth lower
+          ctx.fillStyle = '#fff';
+          for (let tx = 5; tx <= 19; tx += 6) {
+            ctx.beginPath();
+            ctx.moveTo(tx - 2, -2);
+            ctx.lineTo(tx, -7);
+            ctx.lineTo(tx + 2, -2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Upper jaw
+          ctx.save();
+          ctx.translate(12, -2);
+          ctx.rotate(-jawAngle);
+          ctx.fillStyle = bodyColor;
+          ctx.beginPath();
+          ctx.roundRect(0, -7, 26, 9, 5);
+          ctx.fill();
+          // Nostril
+          ctx.fillStyle = darkGreen;
+          ctx.beginPath();
+          ctx.arc(21, -4, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+          // Teeth upper
+          ctx.fillStyle = '#fff';
+          for (let tx = 6; tx <= 20; tx += 6) {
+            ctx.beginPath();
+            ctx.moveTo(tx - 2, 1);
+            ctx.lineTo(tx, 6);
+            ctx.lineTo(tx + 2, 1);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Eye
+          ctx.fillStyle = '#fff59d';
+          ctx.beginPath();
+          ctx.arc(11, -10, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#111';
+          ctx.beginPath();
+          ctx.arc(12.5, -10, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawWaterSurfaceForeground() {
+        // Soft wavy water crest overlapping submerged crocodile
+        ctx.fillStyle = theme === 'dusk' ? 'rgba(20, 72, 92, 0.58)' : 'rgba(35, 165, 185, 0.48)';
+        ctx.beginPath();
+        ctx.moveTo(leftBankW - 6, waterY + 6);
+        for (let x = leftBankW - 6; x <= rightBankX + 6; x += 14) {
+          const wy = waterY + 6 + Math.sin(x * 0.06 + time * 4) * 2.5;
+          ctx.lineTo(x, wy);
+        }
+        ctx.lineTo(rightBankX + 6, waterY + 26);
+        ctx.lineTo(leftBankW - 6, waterY + 26);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawChicken(c) {
+        ctx.save();
+        const peckDip = c.state === 'graze' && Math.sin(c.peckPhase) > 0.6 ? 4 : 0;
+        const hopY = c.state === 'escape' ? Math.abs(Math.sin(c.peckPhase)) * -6 : 0;
+        ctx.translate(c.x, c.y + hopY + c.crouch * 4);
+
+        // Telegraph alert icon
+        if (c.state === 'telegraph') {
+          const pulse = 1 + Math.sin(time * 24) * 0.16;
+          ctx.save();
+          ctx.scale(pulse, pulse);
+          ctx.fillStyle = '#ffeb3b';
+          ctx.strokeStyle = '#b71c1c';
+          ctx.lineWidth = 2.5;
+          ctx.font = '900 18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeText('!', 0, -24);
+          ctx.fillText('!', 0, -24);
+          ctx.restore();
+        }
+
+        ctx.scale(c.dir, 1);
+        if (c.state === 'telegraph') {
+          ctx.scale(1.12, 0.86);
+        } else if (c.state === 'jump') {
+          ctx.rotate(clamp(c.vy * 0.0005 * c.dir, -0.45, 0.45));
+        }
+
+        const bodyCol = c.type === 'gold' ? '#ffd54f' : (c.type === 'fast' ? '#f59e56' : '#fffaf0');
+        const wingCol = c.type === 'gold' ? '#ffb300' : (c.type === 'fast' ? '#d97236' : '#e6dcc8');
+
+        // Gold aura
+        if (c.type === 'gold') {
+          ctx.fillStyle = 'rgba(255, 224, 102, 0.28)';
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Legs
+        ctx.strokeStyle = '#f5a623';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-3, 9);
+        ctx.lineTo(-4, 15);
+        ctx.moveTo(4, 9);
+        ctx.lineTo(5, 15);
+        ctx.stroke();
+
+        // Tail feathers
+        ctx.fillStyle = wingCol;
+        ctx.beginPath();
+        ctx.moveTo(-11, 0);
+        ctx.lineTo(-20, -8);
+        ctx.lineTo(-16, 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Plump body
+        ctx.fillStyle = bodyCol;
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 14, 10.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wing (flapping in air)
+        ctx.save();
+        ctx.translate(-1, 1);
+        const flap = c.state === 'jump' ? Math.sin(c.wingPhase) * 0.95 : 0.12;
+        ctx.rotate(flap);
+        ctx.fillStyle = wingCol;
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 8, 5, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Head
+        ctx.save();
+        ctx.translate(10, -5 + peckDip);
+        ctx.fillStyle = bodyCol;
+        ctx.beginPath();
+        ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Red comb
+        ctx.fillStyle = '#e53935';
+        ctx.beginPath();
+        ctx.arc(-1, -7.5, 3, 0, Math.PI * 2);
+        ctx.arc(2.5, -6.8, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Beak
+        ctx.fillStyle = '#ff9800';
+        ctx.beginPath();
+        ctx.moveTo(6, -1.5);
+        ctx.lineTo(12, 0.5);
+        ctx.lineTo(6, 2.8);
+        ctx.closePath();
+        ctx.fill();
+
+        // Eye
+        ctx.fillStyle = '#1a1a1a';
+        ctx.beginPath();
+        ctx.arc(2.5, -1.5, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawParticlesAndText() {
+        for (const p of particles) {
+          const a = clamp(p.life / p.maxLife, 0, 1);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.translate(p.x, p.y);
+          if (p.kind === 'drop') {
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (p.kind === 'star') {
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            for (let k = 0; k < 5; k++) {
+              const ang = (k * 4 * Math.PI) / 5;
+              const rx = Math.cos(ang) * p.r;
+              const ry = Math.sin(ang) * p.r;
+              if (k === 0) ctx.moveTo(rx, ry);
+              else ctx.lineTo(rx, ry);
+            }
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.r, p.r * 0.42, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        for (const ft of floatTexts) {
+          const a = clamp(ft.life / ft.maxLife, 0, 1);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.font = `900 ${ft.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        ctx.save();
+        if (shakeTime > 0) {
+          const mag = (shakeTime / 0.16) * 6;
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+
+        drawSkyAndJungle();
+        drawBanksAndRiverBack();
+        drawTrajectoryPreview();
+
+        if (croc.state === 'water') {
+          drawCrocodile();
+          drawWaterSurfaceForeground();
+        } else {
+          drawWaterSurfaceForeground();
+          drawCrocodile();
+        }
+
+        for (const c of chickens) drawChicken(c);
+        drawParticlesAndText();
+
+        ctx.restore();
+      }
+
+      // --- Main RAF Loop ---
+      let lastTs = performance.now();
+      function loop(ts) {
+        const dt = Math.min(0.04, (ts - lastTs) / 1000);
+        lastTs = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      croc.x = W * 0.5;
+      croc.y = waterY + 6;
+      bestScoreEl.textContent = best;
+      updateHud();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
