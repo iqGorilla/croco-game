@@ -39,7 +39,10 @@
       display: block;
       width: 100%;
       height: 100%;
-      cursor: crosshair;
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
     }
 
     /* HUD */
@@ -67,13 +70,13 @@
       gap: 8px;
       padding: 7px 12px;
       border-radius: 999px;
-      background: rgba(10, 20, 26, 0.56);
+      background: rgba(10, 20, 26, 0.58);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       font-weight: 700;
       font-size: 15px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
     }
 
     .score-num {
@@ -98,22 +101,23 @@
     .hearts {
       display: flex;
       gap: 4px;
-      font-size: 16px;
+      font-size: 15px;
       padding: 5px 10px;
     }
 
     .hud-right {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       pointer-events: auto;
     }
 
     .icon-btn {
+      position: relative;
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(10, 20, 26, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(10, 20, 26, 0.6);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       color: #fff;
@@ -122,25 +126,39 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.2s ease;
+      transition: transform 0.12s ease, background 0.2s ease, opacity 0.2s ease;
     }
     .icon-btn:active {
       transform: scale(0.92);
+    }
+    .icon-btn.is-off {
+      opacity: 0.55;
+      background: rgba(10, 20, 26, 0.42);
+    }
+    .icon-btn.is-off::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 2.5px;
+      background: #ff6b6b;
+      border-radius: 2px;
+      transform: rotate(-45deg);
     }
 
     /* Hint at bottom */
     .hint-bar {
       position: absolute;
-      bottom: max(14px, env(safe-area-inset-bottom));
+      bottom: max(10px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(10, 20, 26, 0.48);
+      background: rgba(10, 20, 26, 0.62);
       backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 224, 130, 0.28);
       font-size: 12.5px;
-      color: rgba(255, 255, 255, 0.88);
+      font-weight: 600;
+      color: #fff4cc;
       white-space: nowrap;
       pointer-events: none;
       transition: opacity 0.4s ease;
@@ -158,7 +176,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: rgba(8, 15, 20, 0.62);
+      background: rgba(8, 15, 20, 0.64);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       z-index: 20;
@@ -171,7 +189,7 @@
 
     .card {
       width: 100%;
-      max-width: 340px;
+      max-width: 344px;
       background: linear-gradient(180deg, rgba(24, 42, 46, 0.96), rgba(14, 26, 30, 0.98));
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 24px;
@@ -181,7 +199,7 @@
     }
 
     .card-emoji {
-      font-size: 52px;
+      font-size: 50px;
       line-height: 1;
       margin-bottom: 10px;
     }
@@ -196,8 +214,8 @@
     .card p {
       font-size: 14px;
       line-height: 1.45;
-      color: rgba(255, 255, 255, 0.8);
-      margin-bottom: 18px;
+      color: rgba(255, 255, 255, 0.82);
+      margin-bottom: 16px;
     }
 
     .stats-grid {
@@ -234,8 +252,8 @@
       justify-content: center;
       gap: 12px;
       margin-bottom: 18px;
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.78);
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.8);
     }
 
     .btn-primary {
@@ -294,19 +312,20 @@
         <div class="pill hearts" id="heartsEl">❤️❤️❤️❤️❤️</div>
       </div>
       <div class="hud-right">
-        <button class="icon-btn" id="themeBtn" title="Сменить время суток">🌙</button>
+        <button class="icon-btn" id="themeBtn" title="День / Сумерки">🌙</button>
         <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
+        <button class="icon-btn" id="vibroBtn" title="Вибрация">📳</button>
       </div>
     </div>
 
-    <div class="hint-bar" id="hintBar">Тяни назад как рогатку и отпускай, чтобы поймать курицу!</div>
+    <div class="hint-bar" id="hintBar">Потяни кружок под крокодилом вниз и отпусти</div>
 
     <!-- Start screen -->
     <div class="overlay" id="startOverlay">
       <div class="card">
         <div class="card-emoji">🐊🍗</div>
         <h1>Croco Snap</h1>
-        <p id="welcomeText">Курочки пасутся у реки и внезапно перепрыгивают на другой берег. Оттягивай крокодила как пружину и хватай их в полёте!</p>
+        <p id="welcomeText">Курочки прыгают через реку по разным дугам. Зажми кружок-пружинку под крокодилом, плавно наведи прицел и отпусти!</p>
         <div class="legend">
           <span>🐔 +10</span>
           <span>🐓 +20</span>
@@ -349,30 +368,53 @@
         try {
           tg.ready();
           tg.expand();
-          tg.setHeaderColor('#101c22');
+          tg.setHeaderColor('#16142e');
           tg.setBackgroundColor('#0d161b');
           const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
           if (user && user.first_name) {
             document.getElementById('welcomeText').textContent =
-              `${user.first_name}, курочки перепрыгивают речку в джунглях! Оттягивай крокодила как рогатку и лови их в воздухе.`;
+              `${user.first_name}, курочки прыгают через речку по разным траекториям! Тяни кружок под крокодилом назад как рогатку и лови их в воздухе.`;
           }
         } catch (_) {}
       }
 
+      // --- Settings (persisted) ---
+      let soundOn = localStorage.getItem('croco_sound') !== '0';
+      let vibroOn = localStorage.getItem('croco_vibro') !== '0';
+
       function haptic(type = 'light') {
-        if (!tg || !tg.HapticFeedback) return;
-        try {
-          if (type === 'success' || type === 'error' || type === 'warning') {
-            tg.HapticFeedback.notificationOccurred(type);
-          } else {
-            tg.HapticFeedback.impactOccurred(type);
-          }
-        } catch (_) {}
+        if (!vibroOn) return;
+        let usedTg = false;
+        if (tg && tg.HapticFeedback) {
+          try {
+            if (type === 'success' || type === 'error' || type === 'warning') {
+              tg.HapticFeedback.notificationOccurred(type);
+            } else if (type === 'selection') {
+              tg.HapticFeedback.selectionChanged();
+            } else {
+              tg.HapticFeedback.impactOccurred(type);
+            }
+            usedTg = true;
+          } catch (_) {}
+        }
+        if (!usedTg && navigator.vibrate) {
+          try {
+            const patterns = {
+              selection: 10,
+              light: 16,
+              medium: 28,
+              heavy: [32, 24, 42],
+              success: [22, 22, 36],
+              warning: [45, 35, 45],
+              error: [70, 40, 90]
+            };
+            navigator.vibrate(patterns[type] || 18);
+          } catch (_) {}
+        }
       }
 
       // --- Web Audio Synthesizer (zero external assets) ---
       let audioCtx = null;
-      let soundOn = true;
 
       function ensureAudio() {
         if (!soundOn) return null;
@@ -384,6 +426,21 @@
           audioCtx.resume().catch(() => {});
         }
         return audioCtx;
+      }
+
+      function playStretchTick(level) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(240 + level * 95, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
       }
 
       function playSplash(intensity = 1) {
@@ -412,7 +469,6 @@
         const ctx = ensureAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
-        // Jaw snap thud
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'triangle';
@@ -424,7 +480,6 @@
         osc.start(now);
         osc.stop(now + 0.11);
 
-        // Reward chime
         const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
         const freq = notes[Math.min(combo - 1, notes.length - 1)];
         const chime = ctx.createOscillator();
@@ -439,16 +494,16 @@
         chime.stop(now + 0.23);
       }
 
-      function playCluck() {
+      function playCluck(pitchScale = 1) {
         const ctx = ensureAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(420, now);
-        osc.frequency.exponentialRampToValueAtTime(640, now + 0.05);
-        osc.frequency.exponentialRampToValueAtTime(340, now + 0.11);
+        osc.frequency.setValueAtTime(420 * pitchScale, now);
+        osc.frequency.exponentialRampToValueAtTime(650 * pitchScale, now + 0.05);
+        osc.frequency.exponentialRampToValueAtTime(340 * pitchScale, now + 0.11);
         gain.gain.setValueAtTime(0.09, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.connect(gain).connect(ctx.destination);
@@ -478,8 +533,25 @@
       const wrap = document.getElementById('stage-wrap');
 
       let W = 400, H = 720, DPR = 1;
-      let bankY = 520, waterY = 555, leftBankW = 90, rightBankX = 310;
-      let GRAVITY = 1000;
+      let bankY = 500, waterY = 540, leftBankW = 86, rightBankX = 314;
+      let GRAVITY = 960;
+
+      // Dedicated slingshot control pad geometry (in river below crocodile)
+      let padY = 620;
+      let padMaxPull = 115;
+
+      function clamp(v, lo, hi) {
+        return Math.max(lo, Math.min(hi, v));
+      }
+
+      function getPadAnchor() {
+        // Anchor follows crocodile's horizontal spot smoothly, safely inside screen margins
+        const margin = Math.max(76, W * 0.2);
+        return {
+          x: clamp(croc.x, margin, W - margin),
+          y: padY
+        };
+      }
 
       function resize() {
         const rect = wrap.getBoundingClientRect();
@@ -490,25 +562,25 @@
         canvas.height = Math.floor(H * DPR);
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-        bankY = H * 0.72;
-        waterY = H * 0.775;
-        leftBankW = W * 0.22;
-        rightBankX = W * 0.78;
-        GRAVITY = H * 1.42;
+        // Leave generous room in the water for the pull-handle pad!
+        bankY = H * 0.675;
+        waterY = H * 0.725;
+        leftBankW = W * 0.21;
+        rightBankX = W * 0.79;
+        GRAVITY = H * 1.32;
+
+        padY = waterY + (H - waterY) * 0.44;
+        padMaxPull = clamp(Math.min(W * 0.34, (H - waterY) * 0.56), 72, 130);
 
         if (croc && croc.state === 'water') {
           croc.x = clamp(croc.x, leftBankW + 34, rightBankX - 34);
-          croc.y = waterY + 6;
+          croc.y = waterY + 5;
         }
-      }
-
-      function clamp(v, lo, hi) {
-        return Math.max(lo, Math.min(hi, v));
       }
 
       // --- Game State ---
       const MAX_HEARTS = 5;
-      let theme = 'dusk'; // 'dusk' | 'day'
+      let theme = 'dusk';
       let running = false;
       let score = 0;
       let best = Number(localStorage.getItem('croco_snap_best') || 0);
@@ -519,10 +591,9 @@
       let hitstop = 0;
       let firstJumpDone = false;
 
-      // Ambient scenery
       const fireflies = Array.from({ length: 18 }, () => ({
         x: Math.random(),
-        y: 0.12 + Math.random() * 0.56,
+        y: 0.12 + Math.random() * 0.52,
         phase: Math.random() * Math.PI * 2,
         speed: 0.4 + Math.random() * 0.7,
         size: 1.5 + Math.random() * 2.2
@@ -540,36 +611,40 @@
       const ripples = [];
       const chickens = [];
 
-      // Crocodile
       const croc = {
         x: 200,
-        y: 560,
+        y: 545,
         vx: 0,
         vy: 0,
         angle: -Math.PI / 2,
         state: 'water', // 'water' | 'air'
-        jawOpen: 0,     // 0..1
+        jawOpen: 0,
         chompTimer: 0,
         caughtInJump: 0,
         cooldown: 0
       };
 
-      // Slingshot Drag State
-      const drag = {
+      // Smooth Slingshot Knob State
+      const sling = {
         active: false,
         pointerId: null,
-        startX: 0,
-        startY: 0,
-        curX: 0,
-        curY: 0,
+        anchorX: 200,
+        anchorY: 620,
+        // Target pull offset from anchor (down/side = pull back)
+        targetPx: 0,
+        targetPy: 0,
+        // Smoothed pull offset (spring/lerp damping -> buttery feel, no twitching!)
+        px: 0,
+        py: 0,
         vx: 0,
         vy: 0,
         power: 0,
-        valid: false
+        valid: false,
+        lastNotch: 0
       };
 
-      let spawnTimer = 0.6;
-      let jumpDecisionTimer = 1.1;
+      let spawnTimer = 0.5;
+      let jumpDecisionTimer = 1.0;
 
       // --- UI refs ---
       const scoreEl = document.getElementById('scoreEl');
@@ -583,8 +658,16 @@
       const overSubtitle = document.getElementById('overSubtitle');
       const themeBtn = document.getElementById('themeBtn');
       const soundBtn = document.getElementById('soundBtn');
+      const vibroBtn = document.getElementById('vibroBtn');
       const pickDusk = document.getElementById('pickDusk');
       const pickDay = document.getElementById('pickDay');
+
+      function syncToggleButtons() {
+        soundBtn.textContent = soundOn ? '🔊' : '🔇';
+        soundBtn.classList.toggle('is-off', !soundOn);
+        vibroBtn.textContent = '📳';
+        vibroBtn.classList.toggle('is-off', !vibroOn);
+      }
 
       function updateHud() {
         scoreEl.textContent = score;
@@ -604,7 +687,7 @@
         pickDay.classList.toggle('active', theme === 'day');
         if (tg) {
           try {
-            tg.setHeaderColor(theme === 'dusk' ? '#16142e' : '#3595d6');
+            tg.setHeaderColor(theme === 'dusk' ? '#16142e' : '#2a8bd4');
           } catch (_) {}
         }
       }
@@ -613,33 +696,45 @@
         setTheme(theme === 'dusk' ? 'day' : 'dusk');
         haptic('light');
       });
-      pickDusk.addEventListener('click', () => setTheme('dusk'));
-      pickDay.addEventListener('click', () => setTheme('day'));
+      pickDusk.addEventListener('click', () => { setTheme('dusk'); haptic('selection'); });
+      pickDay.addEventListener('click', () => { setTheme('day'); haptic('selection'); });
 
       soundBtn.addEventListener('click', () => {
         soundOn = !soundOn;
-        soundBtn.textContent = soundOn ? '🔊' : '🔇';
-        if (soundOn) ensureAudio();
+        localStorage.setItem('croco_sound', soundOn ? '1' : '0');
+        syncToggleButtons();
+        if (soundOn) {
+          ensureAudio();
+          playStretchTick(2);
+        }
+        haptic('selection');
+      });
+
+      vibroBtn.addEventListener('click', () => {
+        vibroOn = !vibroOn;
+        localStorage.setItem('croco_vibro', vibroOn ? '1' : '0');
+        syncToggleButtons();
+        if (vibroOn) haptic('medium');
       });
 
       // --- Effects helpers ---
       function spawnSplash(x, y, count = 16, power = 1) {
         for (let i = 0; i < count; i++) {
           const ang = -Math.PI * (0.12 + Math.random() * 0.76);
-          const spd = (120 + Math.random() * 220) * power;
+          const spd = (115 + Math.random() * 210) * power;
           particles.push({
             kind: 'drop',
             x: x + (Math.random() - 0.5) * 28,
             y,
             vx: Math.cos(ang) * spd,
             vy: Math.sin(ang) * spd,
-            r: 2.5 + Math.random() * 4,
+            r: 2.5 + Math.random() * 3.8,
             life: 0.45 + Math.random() * 0.35,
             maxLife: 0.8,
             color: theme === 'dusk' ? '#7ce8ff' : '#d4f7ff'
           });
         }
-        ripples.push({ x, y: waterY + 4, r: 10, maxR: 58 * power, life: 0.65, maxLife: 0.65 });
+        ripples.push({ x, y: waterY + 4, r: 10, maxR: 56 * power, life: 0.65, maxLife: 0.65 });
       }
 
       function spawnFeathers(x, y, mainColor, isGold) {
@@ -666,24 +761,29 @@
         floatTexts.push({ x, y, text, color, size, life: 0.95, maxLife: 0.95 });
       }
 
-      // --- Chicken logic ---
+      // --- Chicken logic with varied arcs & speeds ---
+      const JUMP_PROFILES = [
+        { name: 'highSlow',  minArc: 0.46, maxArc: 0.54, minT: 1.75, maxT: 2.15 }, // высокая плавная свечка
+        { name: 'highMid',   minArc: 0.38, maxArc: 0.48, minT: 1.35, maxT: 1.65 }, // высокая бодрая дуга
+        { name: 'classic',   minArc: 0.27, maxArc: 0.37, minT: 1.25, maxT: 1.60 }, // обычная дуга
+        { name: 'lowFast',   minArc: 0.14, maxArc: 0.22, minT: 0.92, maxT: 1.18 }, // низкий быстрый рывок
+        { name: 'lowFloat',  minArc: 0.19, maxArc: 0.27, minT: 1.48, maxT: 1.82 }  // низкий неторопливый полёт
+      ];
+
       function spawnChicken() {
         const grazingCount = chickens.filter(c => c.state === 'graze' || c.state === 'telegraph').length;
         if (grazingCount >= 4) return;
 
-        // Mostly left bank; once score >= 60 occasionally right bank too for extra spice
-        const fromRight = score >= 60 && Math.random() < 0.25;
+        const fromRight = score >= 50 && Math.random() < 0.28;
         const r = Math.random();
         let type = 'normal';
         if (r < 0.11) type = 'gold';
-        else if (r < 0.36 && score >= 20) type = 'fast';
+        else if (r < 0.38 && score >= 20) type = 'fast';
 
-        const startX = fromRight
-          ? W + 18
-          : -18;
+        const startX = fromRight ? W + 18 : -18;
         const targetGrazeX = fromRight
-          ? rightBankX + 18 + Math.random() * (W - rightBankX - 38)
-          : 18 + Math.random() * (leftBankW - 36);
+          ? rightBankX + 16 + Math.random() * (W - rightBankX - 34)
+          : 16 + Math.random() * (leftBankW - 34);
 
         chickens.push({
           type,
@@ -693,8 +793,9 @@
           targetX: targetGrazeX,
           vx: 0,
           vy: 0,
-          state: 'enter', // 'enter' | 'graze' | 'telegraph' | 'jump' | 'escape'
-          timer: 0.6 + Math.random() * 1.4,
+          gravity: GRAVITY,
+          state: 'enter',
+          timer: 0.5 + Math.random() * 1.4,
           peckPhase: Math.random() * Math.PI * 2,
           wingPhase: 0,
           dir: fromRight ? -1 : 1,
@@ -706,64 +807,122 @@
         c.state = 'jump';
         c.crouch = 0;
 
-        const diffScale = Math.min(1, score / 260);
-        let flightTime;
+        const diffScale = Math.min(1, score / 300);
+        let profile;
         if (c.type === 'fast') {
-          flightTime = 1.08 + Math.random() * 0.22 - diffScale * 0.12;
+          profile = Math.random() < 0.65 ? JUMP_PROFILES[3] : JUMP_PROFILES[1];
         } else if (c.type === 'gold') {
-          flightTime = 1.42 + Math.random() * 0.25;
+          profile = Math.random() < 0.6 ? JUMP_PROFILES[0] : JUMP_PROFILES[4];
         } else {
-          flightTime = 1.28 + Math.random() * 0.45 - diffScale * 0.16;
+          profile = JUMP_PROFILES[Math.floor(Math.random() * JUMP_PROFILES.length)];
         }
-        flightTime = clamp(flightTime, 0.95, 1.85);
+
+        // Compute exact flight time & peak height so every chicken feels distinct
+        let T = profile.minT + Math.random() * (profile.maxT - profile.minT);
+        T *= (1 - diffScale * 0.16);
+        T = clamp(T, 0.85, 2.2);
+
+        const rawArc = H * (profile.minArc + Math.random() * (profile.maxArc - profile.minArc));
+        const maxSafeArc = Math.max(90, bankY - H * 0.15); // never fly under top HUD
+        const arcH = clamp(rawArc, 68, maxSafeArc);
 
         const landingX = c.fromRight
-          ? 14 + Math.random() * (leftBankW - 28)
-          : rightBankX + 14 + Math.random() * (W - rightBankX - 28);
-        const landingY = bankY - 12;
+          ? 14 + Math.random() * (leftBankW - 26)
+          : rightBankX + 12 + Math.random() * (W - rightBankX - 26);
 
-        c.vx = (landingX - c.x) / flightTime;
-        c.vy = (landingY - c.y - 0.5 * GRAVITY * flightTime * flightTime) / flightTime;
+        // Exact parabolic formula: y(t) = y0 + vy*t + 0.5*g*t^2 with peak = arcH at t = T/2
+        c.gravity = (8 * arcH) / (T * T);
+        c.vx = (landingX - c.x) / T;
+        c.vy = -(4 * arcH) / T;
         c.dir = c.vx >= 0 ? 1 : -1;
       }
 
-      // --- Slingshot physics ---
-      function computeLaunchFromDrag() {
-        const dx = drag.startX - drag.curX;
-        const dy = drag.startY - drag.curY;
-        const maxPull = Math.min(W, H) * 0.34;
-        const dist = Math.hypot(dx, dy);
+      // --- Smooth Slingshot Control ---
+      function updateSlingshotPhysics(dt) {
+        const anchor = getPadAnchor();
+        sling.anchorX = anchor.x;
+        sling.anchorY = anchor.y;
 
-        if (dist < 14 || dy < 12) {
-          drag.valid = false;
-          drag.power = 0;
+        // Exponential damping: smooth when aiming, snappy spring-back when released
+        const smoothRate = sling.active ? 18 : 22;
+        const alpha = 1 - Math.exp(-smoothRate * dt);
+        sling.px += (sling.targetPx - sling.px) * alpha;
+        sling.py += (sling.targetPy - sling.py) * alpha;
+
+        if (!sling.active) {
+          sling.valid = false;
+          sling.power = 0;
+          sling.lastNotch = 0;
           return;
         }
 
-        const clamped = Math.min(dist, maxPull);
-        const norm = clamped / maxPull; // 0..1
-        const ux = dx / dist;
-        const uy = dy / dist;
+        // Pull vector: pulling DOWN (py > 0) aims UP (launchVy < 0)
+        const pullDist = Math.hypot(sling.px, sling.py);
+        const deadZone = 16;
 
-        // Prevent launching almost horizontally into the riverbank
-        const safeUy = Math.min(uy, -0.28);
-        const mag = Math.hypot(ux, safeUy);
-        const nx = ux / mag;
-        const ny = safeUy / mag;
+        // Cancel if user pulls back into center deadzone or pushes upward
+        if (pullDist < deadZone || sling.py < 8) {
+          sling.valid = false;
+          sling.power = 0;
+          sling.lastNotch = 0;
+          return;
+        }
 
-        const minSpeed = H * 0.52;
-        const maxSpeed = Math.max(H * 1.42, W * 0.95);
-        const speed = minSpeed + (maxSpeed - minSpeed) * Math.pow(norm, 0.92);
+        const effective = clamp((pullDist - deadZone) / (padMaxPull - deadZone), 0, 1);
+        // Launch direction is opposite to pull vector
+        let dx = -sling.px;
+        let dy = -sling.py;
+        const len = Math.hypot(dx, dy) || 1;
+        let ux = dx / len;
+        let uy = dy / len;
 
-        drag.vx = nx * speed;
-        drag.vy = ny * speed;
-        drag.power = norm;
-        drag.valid = true;
+        // Clamp horizontal angle so crocodile always leaps meaningfully upward
+        const minUpComponent = -0.36;
+        if (uy > minUpComponent) {
+          uy = minUpComponent;
+          const rem = Math.sqrt(Math.max(0.01, 1 - uy * uy));
+          ux = Math.sign(ux || 1) * rem;
+        }
+
+        // Smooth progressive power curve
+        const minSpeed = H * 0.50;
+        const maxSpeed = Math.max(H * 1.28, W * 0.96);
+        const speed = minSpeed + (maxSpeed - minSpeed) * Math.pow(effective, 1.08);
+
+        sling.vx = ux * speed;
+        sling.vy = uy * speed;
+        sling.power = effective;
+        sling.valid = true;
+
+        // Subtle tactile notches as you stretch the spring (25%, 55%, 85%)
+        const notch = effective > 0.85 ? 3 : (effective > 0.55 ? 2 : (effective > 0.25 ? 1 : 0));
+        if (notch !== sling.lastNotch) {
+          if (notch > sling.lastNotch) {
+            haptic('selection');
+            playStretchTick(notch);
+          }
+          sling.lastNotch = notch;
+        }
       }
 
       function getCanvasPoint(e) {
         const rect = canvas.getBoundingClientRect();
         return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function setTargetPullFromPointer(p) {
+        let dx = p.x - sling.anchorX;
+        let dy = p.y - sling.anchorY;
+        // Clamp inside the circular slingshot pad radius
+        const dist = Math.hypot(dx, dy);
+        if (dist > padMaxPull) {
+          dx = (dx / dist) * padMaxPull;
+          dy = (dy / dist) * padMaxPull;
+        }
+        // Keep knob from sliding way above water
+        dy = Math.max(-18, dy);
+        sling.targetPx = dx;
+        sling.targetPy = dy;
       }
 
       canvas.addEventListener('pointerdown', (e) => {
@@ -772,46 +931,64 @@
         if (croc.state !== 'water' || croc.cooldown > 0) return;
 
         const p = getCanvasPoint(e);
-        drag.active = true;
-        drag.pointerId = e.pointerId;
-        drag.startX = p.x;
-        drag.startY = p.y;
-        drag.curX = p.x;
-        drag.curY = p.y;
-        drag.valid = false;
-        drag.power = 0;
+        const anchor = getPadAnchor();
+        const distToPad = Math.hypot(p.x - anchor.x, p.y - anchor.y);
+        const distToCroc = Math.hypot(p.x - croc.x, p.y - croc.y);
+
+        // Allow grabbing the dedicated pull knob/pad, the crocodile, or anywhere in the lower river zone
+        const inControlZone = distToPad <= padMaxPull * 1.15 || distToCroc <= 72 || p.y >= waterY - 24;
+        if (!inControlZone) return;
+
+        sling.active = true;
+        sling.pointerId = e.pointerId;
+        sling.anchorX = anchor.x;
+        sling.anchorY = anchor.y;
+        sling.lastNotch = 0;
+
+        // If user grabbed directly on the center knob, start smoothly at 0;
+        // if slightly offset in the ring, smoothly pull toward finger
+        if (distToPad < 34) {
+          sling.targetPx = 0;
+          sling.targetPy = 0;
+        } else {
+          setTargetPullFromPointer(p);
+        }
+
+        haptic('light');
         canvas.setPointerCapture(e.pointerId);
       });
 
       canvas.addEventListener('pointermove', (e) => {
-        if (!drag.active || e.pointerId !== drag.pointerId) return;
-        const p = getCanvasPoint(e);
-        drag.curX = p.x;
-        drag.curY = p.y;
-        computeLaunchFromDrag();
+        if (!sling.active || e.pointerId !== sling.pointerId) return;
+        setTargetPullFromPointer(getCanvasPoint(e));
       });
 
       function endDrag(e) {
-        if (!drag.active || e.pointerId !== drag.pointerId) return;
-        drag.active = false;
-        drag.pointerId = null;
+        if (!sling.active || e.pointerId !== sling.pointerId) return;
+        const shouldLaunch = sling.valid && croc.state === 'water';
+        const launchVx = sling.vx;
+        const launchVy = sling.vy;
+        const launchPower = sling.power;
 
-        if (drag.valid && croc.state === 'water') {
+        sling.active = false;
+        sling.pointerId = null;
+        sling.targetPx = 0;
+        sling.targetPy = 0;
+
+        if (shouldLaunch) {
           croc.state = 'air';
-          croc.vx = drag.vx;
-          croc.vy = drag.vy;
+          croc.vx = launchVx;
+          croc.vy = launchVy;
           croc.caughtInJump = 0;
           croc.jawOpen = 1;
-          spawnSplash(croc.x, waterY, 18, 0.8 + drag.power * 0.6);
-          playSplash(0.85 + drag.power * 0.45);
+          spawnSplash(croc.x, waterY, 18, 0.8 + launchPower * 0.6);
+          playSplash(0.85 + launchPower * 0.45);
           haptic('medium');
           if (!firstJumpDone) {
             firstJumpDone = true;
             hintBar.classList.add('hidden');
           }
         }
-        drag.valid = false;
-        drag.power = 0;
       }
 
       canvas.addEventListener('pointerup', endDrag);
@@ -832,7 +1009,7 @@
         ripples.length = 0;
 
         croc.x = W * 0.5;
-        croc.y = waterY + 6;
+        croc.y = waterY + 5;
         croc.vx = 0;
         croc.vy = 0;
         croc.state = 'water';
@@ -840,10 +1017,17 @@
         croc.chompTimer = 0;
         croc.cooldown = 0;
 
-        spawnTimer = 0.2;
-        jumpDecisionTimer = 1.0;
+        sling.active = false;
+        sling.targetPx = 0;
+        sling.targetPy = 0;
+        sling.px = 0;
+        sling.py = 0;
+        sling.valid = false;
+        sling.power = 0;
 
-        // Pre-populate 2 chickens on the bank
+        spawnTimer = 0.2;
+        jumpDecisionTimer = 0.9;
+
         for (let i = 0; i < 2; i++) spawnChicken();
 
         running = true;
@@ -856,7 +1040,9 @@
 
       function endGame() {
         running = false;
-        drag.active = false;
+        sling.active = false;
+        sling.targetPx = 0;
+        sling.targetPy = 0;
         if (score > best) {
           best = score;
           localStorage.setItem('croco_snap_best', String(best));
@@ -877,7 +1063,6 @@
       function update(dt) {
         time += dt;
 
-        // Clouds drift
         for (const cl of clouds) {
           cl.x += cl.speed * dt;
           if (cl.x > 1.25) cl.x = -0.25;
@@ -890,7 +1075,9 @@
 
         if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
 
-        // Update particles
+        updateSlingshotPhysics(dt);
+
+        // Particles
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.life -= dt;
@@ -934,7 +1121,7 @@
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawnChicken();
-          spawnTimer = 1.45 - diff * 0.65 + Math.random() * 0.9;
+          spawnTimer = 1.4 - diff * 0.6 + Math.random() * 0.9;
         }
 
         jumpDecisionTimer -= dt;
@@ -945,10 +1132,10 @@
           if (ready.length > 0 && flying < maxSimultaneous) {
             const pick = ready[Math.floor(Math.random() * ready.length)];
             pick.state = 'telegraph';
-            pick.timer = 0.68 - diff * 0.14 + Math.random() * 0.22;
-            playCluck();
+            pick.timer = 0.68 - diff * 0.14 + Math.random() * 0.24;
+            playCluck(pick.type === 'fast' ? 1.22 : (pick.type === 'gold' ? 1.35 : 0.95 + Math.random() * 0.15));
           }
-          jumpDecisionTimer = 0.85 - diff * 0.35 + Math.random() * 0.75;
+          jumpDecisionTimer = 0.82 - diff * 0.32 + Math.random() * 0.78;
         }
 
         // Update Crocodile
@@ -956,11 +1143,11 @@
         if (croc.chompTimer > 0) croc.chompTimer -= dt;
 
         if (croc.state === 'water') {
-          const bob = Math.sin(time * 2.6) * 3.5;
-          croc.y = waterY + 6 + bob;
-          if (drag.active && drag.valid) {
-            croc.angle = Math.atan2(drag.vy, drag.vx);
-            croc.jawOpen = clamp(drag.power * 0.9, 0.15, 0.95);
+          const bob = Math.sin(time * 2.6) * 3;
+          croc.y = waterY + 5 + bob;
+          if (sling.active && sling.valid) {
+            croc.angle = Math.atan2(sling.vy, sling.vx);
+            croc.jawOpen = clamp(sling.power * 0.9, 0.15, 0.95);
           } else {
             croc.jawOpen = Math.max(0, croc.jawOpen - dt * 5);
             croc.angle = 0;
@@ -971,19 +1158,18 @@
           croc.y += croc.vy * dt;
           croc.angle = Math.atan2(croc.vy, croc.vx);
 
-          // Bounce softly off side walls
           if (croc.x < 24) {
             croc.x = 24;
-            croc.vx = Math.abs(croc.vx) * 0.6;
+            croc.vx = Math.abs(croc.vx) * 0.55;
           } else if (croc.x > W - 24) {
             croc.x = W - 24;
-            croc.vx = -Math.abs(croc.vx) * 0.6;
+            croc.vx = -Math.abs(croc.vx) * 0.55;
           }
 
           // Check catches
           const headX = croc.x + Math.cos(croc.angle) * 20;
           const headY = croc.y + Math.sin(croc.angle) * 20;
-          const catchRadius = Math.max(38, Math.min(W, H) * 0.085);
+          const catchRadius = Math.max(40, Math.min(W, H) * 0.088);
 
           for (let i = chickens.length - 1; i >= 0; i--) {
             const c = chickens[i];
@@ -991,7 +1177,6 @@
             const dHead = Math.hypot(c.x - headX, c.y - headY);
             const dBody = Math.hypot(c.x - croc.x, c.y - croc.y);
             if (dHead < catchRadius || dBody < catchRadius * 0.85) {
-              // Caught!
               croc.caughtInJump++;
               croc.chompTimer = 0.22;
               croc.jawOpen = 0;
@@ -1021,16 +1206,16 @@
               playChomp(combo);
               haptic(c.type === 'gold' || croc.caughtInJump > 1 ? 'heavy' : 'success');
               shakeTime = 0.14;
-              hitstop = 0.038;
+              hitstop = 0.036;
               updateHud();
             }
           }
 
           // Splash back into water
-          if (croc.y >= waterY + 6 && croc.vy > 0) {
+          if (croc.y >= waterY + 5 && croc.vy > 0) {
             croc.state = 'water';
             croc.x = clamp(croc.x, leftBankW + 30, rightBankX - 30);
-            croc.y = waterY + 6;
+            croc.y = waterY + 5;
             croc.vx = 0;
             croc.vy = 0;
             croc.cooldown = 0.1;
@@ -1038,8 +1223,8 @@
               combo = 0;
               updateHud();
             }
-            spawnSplash(croc.x, waterY, 20, 1.15);
-            playSplash(1.1);
+            spawnSplash(croc.x, waterY, 20, 1.1);
+            playSplash(1.05);
             haptic('light');
           }
         }
@@ -1048,12 +1233,12 @@
         for (let i = chickens.length - 1; i >= 0; i--) {
           const c = chickens[i];
           if (c.state === 'enter') {
-            const speed = 62;
+            const speed = 64;
             const dx = c.targetX - c.x;
             if (Math.abs(dx) < 4) {
               c.x = c.targetX;
               c.state = 'graze';
-              c.timer = 0.8 + Math.random() * 1.4;
+              c.timer = 0.7 + Math.random() * 1.4;
             } else {
               c.x += Math.sign(dx) * speed * dt;
               c.dir = Math.sign(dx);
@@ -1063,11 +1248,10 @@
             c.peckPhase += dt * 5.2;
             c.timer -= dt;
             if (c.timer <= 0) {
-              // Pick a new little pecking spot on its bank
               c.targetX = c.fromRight
                 ? rightBankX + 16 + Math.random() * (W - rightBankX - 34)
                 : 16 + Math.random() * (leftBankW - 34);
-              c.timer = 1.0 + Math.random() * 1.5;
+              c.timer = 0.9 + Math.random() * 1.5;
             }
             const dx = c.targetX - c.x;
             if (Math.abs(dx) > 3) {
@@ -1084,12 +1268,11 @@
               launchChicken(c);
             }
           } else if (c.state === 'jump') {
-            c.vy += GRAVITY * dt;
+            c.vy += c.gravity * dt;
             c.x += c.vx * dt;
             c.y += c.vy * dt;
             c.wingPhase += dt * 26;
 
-            // Landed on opposite bank?
             const reachedOtherBank = c.fromRight
               ? (c.x <= leftBankW && c.y >= bankY - 12 && c.vy > 0)
               : (c.x >= rightBankX && c.y >= bankY - 12 && c.vy > 0);
@@ -1140,8 +1323,8 @@
 
         // Moon / Sun
         const orbX = W * 0.72;
-        const orbY = H * 0.21;
-        const orbR = Math.min(W, H) * 0.085;
+        const orbY = H * 0.20;
+        const orbR = Math.min(W, H) * 0.082;
         const glow = ctx.createRadialGradient(orbX, orbY, orbR * 0.2, orbX, orbY, orbR * 2.6);
         if (theme === 'dusk') {
           glow.addColorStop(0, 'rgba(255, 224, 150, 0.95)');
@@ -1175,7 +1358,7 @@
           ctx.fill();
         }
 
-        // Distant jungle hills silhouette
+        // Distant jungle hills
         ctx.fillStyle = theme === 'dusk' ? '#1c2b33' : '#3a7d5c';
         ctx.beginPath();
         ctx.moveTo(0, waterY);
@@ -1187,7 +1370,7 @@
         ctx.closePath();
         ctx.fill();
 
-        // Midground palm / canopy silhouettes
+        // Midground canopy
         ctx.fillStyle = theme === 'dusk' ? '#132425' : '#266347';
         ctx.beginPath();
         ctx.moveTo(0, waterY);
@@ -1199,13 +1382,11 @@
         ctx.closePath();
         ctx.fill();
 
-        // Hanging jungle vines on top edges
-        drawVine(W * 0.06, H * 0.27, 0.2);
-        drawVine(W * 0.14, H * 0.19, 1.4);
-        drawVine(W * 0.92, H * 0.25, 2.3);
-        drawVine(W * 0.84, H * 0.16, 3.6);
+        drawVine(W * 0.06, H * 0.25, 0.2);
+        drawVine(W * 0.14, H * 0.18, 1.4);
+        drawVine(W * 0.92, H * 0.24, 2.3);
+        drawVine(W * 0.84, H * 0.15, 3.6);
 
-        // Fireflies (dusk) or glowing motes (day)
         for (const f of fireflies) {
           const fx = (f.x + Math.sin(time * f.speed + f.phase) * 0.035) * W;
           const fy = (f.y + Math.cos(time * f.speed * 0.8 + f.phase) * 0.025) * H;
@@ -1240,22 +1421,20 @@
       }
 
       function drawBanksAndRiverBack() {
-        // River body
         const riverGrad = ctx.createLinearGradient(0, waterY - 8, 0, H);
         if (theme === 'dusk') {
           riverGrad.addColorStop(0, '#1e5b6e');
-          riverGrad.addColorStop(0.35, '#123e52');
-          riverGrad.addColorStop(1, '#081f2b');
+          riverGrad.addColorStop(0.32, '#123e52');
+          riverGrad.addColorStop(1, '#071c27');
         } else {
           riverGrad.addColorStop(0, '#32b3c4');
-          riverGrad.addColorStop(0.45, '#198ca3');
-          riverGrad.addColorStop(1, '#0e586e');
+          riverGrad.addColorStop(0.4, '#198ca3');
+          riverGrad.addColorStop(1, '#0c4e63');
         }
         ctx.fillStyle = riverGrad;
         ctx.fillRect(0, waterY - 4, W, H - waterY + 4);
 
-        // Shimmer lines on water
-        ctx.strokeStyle = theme === 'dusk' ? 'rgba(255, 198, 130, 0.18)' : 'rgba(255, 255, 255, 0.28)';
+        ctx.strokeStyle = theme === 'dusk' ? 'rgba(255, 198, 130, 0.16)' : 'rgba(255, 255, 255, 0.26)';
         ctx.lineWidth = 2;
         for (let row = 0; row < 5; row++) {
           const y = waterY + 12 + row * ((H - waterY - 18) / 5);
@@ -1269,7 +1448,6 @@
           }
         }
 
-        // Ripples
         for (const rp of ripples) {
           const a = (rp.life / rp.maxLife) * 0.55;
           ctx.strokeStyle = `rgba(210, 248, 255, ${a.toFixed(2)})`;
@@ -1279,14 +1457,11 @@
           ctx.stroke();
         }
 
-        // Left bank
         drawBank(0, leftBankW, true);
-        // Right bank
         drawBank(rightBankX, W - rightBankX, false);
       }
 
       function drawBank(x, w, isLeft) {
-        // Mud / soil base
         ctx.fillStyle = theme === 'dusk' ? '#2c221e' : '#5e442f';
         ctx.beginPath();
         if (isLeft) {
@@ -1304,7 +1479,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Lush grass top
         const grassGrad = ctx.createLinearGradient(0, bankY - 8, 0, bankY + 22);
         if (theme === 'dusk') {
           grassGrad.addColorStop(0, '#3e7d47');
@@ -1330,11 +1504,9 @@
         ctx.closePath();
         ctx.fill();
 
-        // Grass blades
         ctx.strokeStyle = theme === 'dusk' ? '#529c59' : '#85db5e';
         ctx.lineWidth = 2;
-        const step = 13;
-        for (let gx = x + 6; gx < x + w - 6; gx += step) {
+        for (let gx = x + 6; gx < x + w - 6; gx += 13) {
           ctx.beginPath();
           ctx.moveTo(gx, bankY);
           ctx.lineTo(gx + Math.sin(time * 2 + gx) * 3, bankY - 7);
@@ -1342,38 +1514,171 @@
         }
       }
 
-      function drawTrajectoryPreview() {
-        if (!drag.active || !drag.valid || croc.state !== 'water') return;
+      // Dedicated visual Slingshot Handle Pad in the river
+      function drawSlingshotPad() {
+        if (!running || croc.state !== 'water') return;
 
-        // Slingshot band visual around croc
-        const pullLen = 18 + drag.power * 34;
-        const backX = croc.x - Math.cos(croc.angle) * pullLen;
-        const backY = croc.y - Math.sin(croc.angle) * pullLen;
+        const ax = sling.anchorX;
+        const ay = sling.anchorY;
+        const kx = ax + sling.px;
+        const ky = ay + sling.py;
+        const ringR = padMaxPull * 0.78;
 
-        ctx.strokeStyle = 'rgba(255, 224, 130, 0.55)';
-        ctx.lineWidth = 3;
+        ctx.save();
+
+        // Outer pull boundary ring (subtle translucent circle in the river)
+        ctx.fillStyle = sling.active ? 'rgba(10, 26, 34, 0.34)' : 'rgba(10, 26, 34, 0.22)';
         ctx.beginPath();
-        ctx.moveTo(croc.x, croc.y);
-        ctx.lineTo(backX, backY);
-        ctx.stroke();
-
-        // Power ring
-        ctx.fillStyle = `rgba(255, ${Math.round(230 - drag.power * 130)}, 80, 0.85)`;
-        ctx.beginPath();
-        ctx.arc(backX, backY, 6 + drag.power * 3, 0, Math.PI * 2);
+        ctx.arc(ax, ay, ringR, 0, Math.PI * 2);
         ctx.fill();
 
-        // Parabolic dots
-        const steps = 12;
-        for (let i = 1; i <= steps; i++) {
-          const t = i * 0.052;
-          const px = croc.x + drag.vx * t;
-          const py = croc.y + drag.vy * t + 0.5 * GRAVITY * t * t;
-          if (py > waterY + 10) break;
-          const alpha = (1 - i / (steps + 2)) * 0.88;
-          ctx.fillStyle = `rgba(255, 240, 175, ${alpha.toFixed(2)})`;
+        ctx.strokeStyle = sling.active ? 'rgba(255, 224, 130, 0.36)' : 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.arc(ax, ay, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Power gauge arc around the pad when aiming
+        if (sling.active && sling.valid) {
+          const powerHue = Math.round(125 - sling.power * 105); // green -> yellow -> orange-red
+          ctx.strokeStyle = `hsla(${powerHue}, 92%, 62%, 0.9)`;
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.arc(px, py, Math.max(2.2, 5.2 - i * 0.25), 0, Math.PI * 2);
+          ctx.arc(ax, ay, ringR, Math.PI * 0.5 - sling.power * Math.PI * 0.85, Math.PI * 0.5 + sling.power * Math.PI * 0.85);
+          ctx.stroke();
+        }
+
+        // Elastic slingshot bands from two side posts of the pad to the pulled knob
+        const postSpan = 22;
+        if (sling.active && Math.hypot(sling.px, sling.py) > 6) {
+          const bandCol = sling.valid
+            ? `hsla(${Math.round(115 - sling.power * 90)}, 92%, 64%, 0.85)`
+            : 'rgba(255, 255, 255, 0.35)';
+          ctx.strokeStyle = bandCol;
+          ctx.lineWidth = 4.5 - sling.power * 1.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(ax - postSpan, ay - 4);
+          ctx.lineTo(kx, ky);
+          ctx.lineTo(ax + postSpan, ay - 4);
+          ctx.stroke();
+        }
+
+        // Center anchor dot (cancel zone reference)
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.beginPath();
+        ctx.arc(ax, ay, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Animated "pull down" cue before first jump
+        if (!firstJumpDone && !sling.active) {
+          const slide = (Math.sin(time * 3.4) * 0.5 + 0.5);
+          const cueY = ay + 28 + slide * 24;
+          ctx.strokeStyle = `rgba(255, 224, 130, ${(0.85 - slide * 0.5).toFixed(2)})`;
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(ax - 8, cueY - 6);
+          ctx.lineTo(ax, cueY + 2);
+          ctx.lineTo(ax + 8, cueY - 6);
+          ctx.stroke();
+        }
+
+        // Grabbable round handle (the "button" you pull)
+        const pulse = !sling.active ? (1 + Math.sin(time * 3.6) * 0.06) : 1.06;
+        const knobR = 25 * pulse;
+
+        // Soft glow behind knob
+        const knobGlow = ctx.createRadialGradient(kx, ky, 4, kx, ky, knobR * 1.6);
+        knobGlow.addColorStop(0, sling.valid ? 'rgba(255, 224, 130, 0.55)' : 'rgba(92, 230, 140, 0.42)');
+        knobGlow.addColorStop(1, 'rgba(92, 230, 140, 0)');
+        ctx.fillStyle = knobGlow;
+        ctx.beginPath();
+        ctx.arc(kx, ky, knobR * 1.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Knob fill
+        const knobGrad = ctx.createLinearGradient(kx, ky - knobR, kx, ky + knobR);
+        if (sling.active && sling.valid) {
+          knobGrad.addColorStop(0, '#ffe082');
+          knobGrad.addColorStop(1, '#ff9800');
+        } else {
+          knobGrad.addColorStop(0, '#58d68d');
+          knobGrad.addColorStop(1, '#1e8449');
+        }
+        ctx.fillStyle = knobGrad;
+        ctx.beginPath();
+        ctx.arc(kx, ky, knobR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Icon inside knob: aim arrow when pulling, pull-down chevrons when idle
+        ctx.save();
+        ctx.translate(kx, ky);
+        if (sling.active && sling.valid) {
+          ctx.rotate(Math.atan2(sling.vy, sling.vx));
+          ctx.fillStyle = '#1b1a00';
+          ctx.beginPath();
+          ctx.moveTo(10, 0);
+          ctx.lineTo(-6, -7);
+          ctx.lineTo(-3, 0);
+          ctx.lineTo(-6, 7);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-7, -3);
+          ctx.lineTo(0, 4);
+          ctx.lineTo(7, -3);
+          ctx.moveTo(-5, 4);
+          ctx.lineTo(0, 9);
+          ctx.lineTo(5, 4);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Percentage power label when aiming
+        if (sling.active && sling.valid) {
+          ctx.font = '800 12px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffe082';
+          ctx.fillText(`${Math.round(sling.power * 100)}%`, ax, ay - ringR - 7);
+        } else if (sling.active) {
+          ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          ctx.fillText('Тяни вниз ↓', ax, ay - ringR - 7);
+        }
+
+        ctx.restore();
+      }
+
+      function drawTrajectoryPreview() {
+        if (!sling.active || !sling.valid || croc.state !== 'water') return;
+
+        const powerHue = Math.round(120 - sling.power * 90);
+        const steps = 15;
+        for (let i = 1; i <= steps; i++) {
+          const t = i * 0.048;
+          const px = croc.x + sling.vx * t;
+          const py = croc.y + sling.vy * t + 0.5 * GRAVITY * t * t;
+          if (py > waterY + 8) break;
+          const alpha = (1 - i / (steps + 2)) * 0.92;
+          const r = Math.max(2.4, 5.6 - i * 0.22);
+
+          ctx.fillStyle = `hsla(${powerHue}, 95%, 72%, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -1387,18 +1692,15 @@
         const bellyColor = '#c5e898';
 
         if (croc.state === 'water') {
-          // Slight recoil while pulling
-          if (drag.active && drag.valid) {
-            ctx.translate(-Math.cos(croc.angle) * drag.power * 10, -Math.sin(croc.angle) * drag.power * 7);
+          if (sling.active && sling.valid) {
+            ctx.translate(-Math.cos(croc.angle) * sling.power * 9, -Math.sin(croc.angle) * sling.power * 6);
           }
 
-          // Submerged body shadow
           ctx.fillStyle = 'rgba(10, 40, 28, 0.55)';
           ctx.beginPath();
           ctx.ellipse(0, 6, 36, 12, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Back scales peeking above surface
           ctx.fillStyle = darkGreen;
           for (let sx = -24; sx <= 16; sx += 10) {
             ctx.beginPath();
@@ -1406,15 +1708,13 @@
             ctx.fill();
           }
 
-          // Snout & head floating
           ctx.fillStyle = bodyColor;
           ctx.beginPath();
           ctx.ellipse(0, 0, 32, 10, 0, Math.PI, 0);
           ctx.fill();
 
-          // Eyes peeking out, looking toward aim
-          const lookX = drag.active && drag.valid ? Math.cos(croc.angle) * 2.5 : 0;
-          const lookY = drag.active && drag.valid ? Math.sin(croc.angle) * 2.5 : -1;
+          const lookX = sling.active && sling.valid ? Math.cos(croc.angle) * 2.6 : 0;
+          const lookY = sling.active && sling.valid ? Math.sin(croc.angle) * 2.6 : -1;
 
           for (const ex of [-9, 9]) {
             ctx.fillStyle = bodyColor;
@@ -1433,12 +1733,10 @@
             ctx.fill();
           }
         } else {
-          // Leaping crocodile!
           ctx.rotate(croc.angle);
           const flipY = Math.cos(croc.angle) < 0 ? -1 : 1;
           ctx.scale(1, flipY);
 
-          // Tail
           const wag = Math.sin(time * 22) * 5;
           ctx.fillStyle = darkGreen;
           ctx.beginPath();
@@ -1448,26 +1746,22 @@
           ctx.closePath();
           ctx.fill();
 
-          // Legs tucked
           ctx.fillStyle = darkGreen;
           ctx.beginPath();
           ctx.ellipse(-12, 11, 7, 4, 0.5, 0, Math.PI * 2);
           ctx.ellipse(6, 11, 7, 4, -0.4, 0, Math.PI * 2);
           ctx.fill();
 
-          // Torso
           ctx.fillStyle = bodyColor;
           ctx.beginPath();
           ctx.ellipse(-4, 0, 24, 12, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Belly stripe
           ctx.fillStyle = bellyColor;
           ctx.beginPath();
           ctx.ellipse(-2, 6, 18, 5, 0, 0, Math.PI);
           ctx.fill();
 
-          // Dorsal ridges
           ctx.fillStyle = darkGreen;
           for (let rx = -20; rx <= 6; rx += 8) {
             ctx.beginPath();
@@ -1478,10 +1772,8 @@
             ctx.fill();
           }
 
-          // Jaws (open in flight, snap shut on chomp)
           const jawAngle = croc.chompTimer > 0 ? 0.06 : 0.46;
 
-          // Lower jaw
           ctx.save();
           ctx.translate(12, 2);
           ctx.rotate(jawAngle * 0.85);
@@ -1489,7 +1781,6 @@
           ctx.beginPath();
           ctx.roundRect(0, -3, 24, 8, 4);
           ctx.fill();
-          // Teeth lower
           ctx.fillStyle = '#fff';
           for (let tx = 5; tx <= 19; tx += 6) {
             ctx.beginPath();
@@ -1500,7 +1791,6 @@
           }
           ctx.restore();
 
-          // Upper jaw
           ctx.save();
           ctx.translate(12, -2);
           ctx.rotate(-jawAngle);
@@ -1508,12 +1798,10 @@
           ctx.beginPath();
           ctx.roundRect(0, -7, 26, 9, 5);
           ctx.fill();
-          // Nostril
           ctx.fillStyle = darkGreen;
           ctx.beginPath();
           ctx.arc(21, -4, 1.8, 0, Math.PI * 2);
           ctx.fill();
-          // Teeth upper
           ctx.fillStyle = '#fff';
           for (let tx = 6; tx <= 20; tx += 6) {
             ctx.beginPath();
@@ -1524,7 +1812,6 @@
           }
           ctx.restore();
 
-          // Eye
           ctx.fillStyle = '#fff59d';
           ctx.beginPath();
           ctx.arc(11, -10, 5, 0, Math.PI * 2);
@@ -1539,7 +1826,6 @@
       }
 
       function drawWaterSurfaceForeground() {
-        // Soft wavy water crest overlapping submerged crocodile
         ctx.fillStyle = theme === 'dusk' ? 'rgba(20, 72, 92, 0.58)' : 'rgba(35, 165, 185, 0.48)';
         ctx.beginPath();
         ctx.moveTo(leftBankW - 6, waterY + 6);
@@ -1559,7 +1845,6 @@
         const hopY = c.state === 'escape' ? Math.abs(Math.sin(c.peckPhase)) * -6 : 0;
         ctx.translate(c.x, c.y + hopY + c.crouch * 4);
 
-        // Telegraph alert icon
         if (c.state === 'telegraph') {
           const pulse = 1 + Math.sin(time * 24) * 0.16;
           ctx.save();
@@ -1578,13 +1863,12 @@
         if (c.state === 'telegraph') {
           ctx.scale(1.12, 0.86);
         } else if (c.state === 'jump') {
-          ctx.rotate(clamp(c.vy * 0.0005 * c.dir, -0.45, 0.45));
+          ctx.rotate(clamp(c.vy * 0.00055 * c.dir, -0.45, 0.45));
         }
 
         const bodyCol = c.type === 'gold' ? '#ffd54f' : (c.type === 'fast' ? '#f59e56' : '#fffaf0');
         const wingCol = c.type === 'gold' ? '#ffb300' : (c.type === 'fast' ? '#d97236' : '#e6dcc8');
 
-        // Gold aura
         if (c.type === 'gold') {
           ctx.fillStyle = 'rgba(255, 224, 102, 0.28)';
           ctx.beginPath();
@@ -1592,7 +1876,6 @@
           ctx.fill();
         }
 
-        // Legs
         ctx.strokeStyle = '#f5a623';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
@@ -1602,7 +1885,6 @@
         ctx.lineTo(5, 15);
         ctx.stroke();
 
-        // Tail feathers
         ctx.fillStyle = wingCol;
         ctx.beginPath();
         ctx.moveTo(-11, 0);
@@ -1611,13 +1893,11 @@
         ctx.closePath();
         ctx.fill();
 
-        // Plump body
         ctx.fillStyle = bodyCol;
         ctx.beginPath();
         ctx.ellipse(0, 2, 14, 10.5, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Wing (flapping in air)
         ctx.save();
         ctx.translate(-1, 1);
         const flap = c.state === 'jump' ? Math.sin(c.wingPhase) * 0.95 : 0.12;
@@ -1628,7 +1908,6 @@
         ctx.fill();
         ctx.restore();
 
-        // Head
         ctx.save();
         ctx.translate(10, -5 + peckDip);
         ctx.fillStyle = bodyCol;
@@ -1636,14 +1915,12 @@
         ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
         ctx.fill();
 
-        // Red comb
         ctx.fillStyle = '#e53935';
         ctx.beginPath();
         ctx.arc(-1, -7.5, 3, 0, Math.PI * 2);
         ctx.arc(2.5, -6.8, 2.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Beak
         ctx.fillStyle = '#ff9800';
         ctx.beginPath();
         ctx.moveTo(6, -1.5);
@@ -1652,7 +1929,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Eye
         ctx.fillStyle = '#1a1a1a';
         ctx.beginPath();
         ctx.arc(2.5, -1.5, 1.6, 0, Math.PI * 2);
@@ -1725,6 +2001,7 @@
         if (croc.state === 'water') {
           drawCrocodile();
           drawWaterSurfaceForeground();
+          drawSlingshotPad();
         } else {
           drawWaterSurfaceForeground();
           drawCrocodile();
@@ -1749,8 +2026,9 @@
       window.addEventListener('resize', resize);
       resize();
       croc.x = W * 0.5;
-      croc.y = waterY + 6;
+      croc.y = waterY + 5;
       bestScoreEl.textContent = best;
+      syncToggleButtons();
       updateHud();
       requestAnimationFrame(loop);
     })();
