@@ -19,6 +19,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       background: #0d161b;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: #fff;
@@ -32,6 +33,7 @@
       max-width: 640px;
       margin: 0 auto;
       overflow: hidden;
+      overscroll-behavior: none;
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.7);
     }
 
@@ -39,6 +41,7 @@
       display: block;
       width: 100%;
       height: 100%;
+      touch-action: none;
       cursor: grab;
     }
     canvas:active {
@@ -48,12 +51,13 @@
     /* HUD */
     .hud {
       position: absolute;
-      top: max(12px, env(safe-area-inset-top));
-      left: 12px;
-      right: 12px;
+      top: max(10px, env(safe-area-inset-top));
+      left: 10px;
+      right: 10px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      gap: 6px;
       pointer-events: none;
       z-index: 10;
     }
@@ -61,37 +65,77 @@
     .hud-left {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
+    }
+
+    .hud-center {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .hud-center.visible {
+      display: flex;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 12px;
+      gap: 6px;
+      padding: 6px 11px;
       border-radius: 999px;
-      background: rgba(10, 20, 26, 0.58);
+      background: rgba(10, 20, 26, 0.6);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
     }
+
+    .pill-p1 {
+      border-color: rgba(88, 214, 141, 0.55);
+    }
+    .pill-p2 {
+      border-color: rgba(255, 213, 79, 0.6);
+    }
+
+    .dot-p1, .dot-p2 {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-p1 { background: #4cd97b; box-shadow: 0 0 6px #4cd97b; }
+    .dot-p2 { background: #ffd54f; box-shadow: 0 0 6px #ffd54f; }
 
     .score-num {
       font-variant-numeric: tabular-nums;
       color: #ffe082;
-      font-size: 17px;
+      font-size: 16px;
+    }
+    .score-p1 { color: #8ff5b0; }
+    .score-p2 { color: #ffe082; }
+
+    .timer-pill {
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      padding: 6px 13px;
+    }
+    .timer-pill.urgent {
+      color: #ff8a80;
+      border-color: rgba(255, 110, 110, 0.6);
     }
 
     .combo-badge {
       display: none;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       color: #1b1300;
       background: linear-gradient(135deg, #ffd54f, #ff8f00);
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
     }
     .combo-badge.visible {
@@ -100,33 +144,40 @@
 
     .hearts {
       display: flex;
-      gap: 4px;
-      font-size: 15px;
-      padding: 5px 10px;
+      gap: 3px;
+      font-size: 14px;
+      padding: 4px 9px;
     }
 
     .hud-right {
       display: flex;
-      gap: 7px;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
       pointer-events: auto;
+    }
+
+    .btn-strip {
+      display: flex;
+      gap: 6px;
     }
 
     .icon-btn {
       position: relative;
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(10, 20, 26, 0.6);
+      background: rgba(10, 20, 26, 0.62);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       color: #fff;
-      font-size: 18px;
+      font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.12s ease, opacity 0.2s ease;
     }
     .icon-btn:active {
       transform: scale(0.92);
@@ -138,11 +189,19 @@
     .icon-btn.is-off::after {
       content: "";
       position: absolute;
-      width: 24px;
+      width: 22px;
       height: 2.5px;
       background: #ff6b6b;
       border-radius: 2px;
       transform: rotate(-45deg);
+    }
+
+    .p2-score-wrap {
+      display: none;
+      pointer-events: none;
+    }
+    .p2-score-wrap.visible {
+      display: inline-flex;
     }
 
     /* Hint at bottom */
@@ -151,12 +210,12 @@
       bottom: max(10px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(10, 20, 26, 0.62);
+      background: rgba(10, 20, 26, 0.64);
       backdrop-filter: blur(6px);
       border: 1px solid rgba(255, 224, 130, 0.28);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: #fff4cc;
       white-space: nowrap;
@@ -175,8 +234,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      background: rgba(8, 15, 20, 0.64);
+      padding: 18px;
+      background: rgba(8, 15, 20, 0.68);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       z-index: 20;
@@ -189,54 +248,103 @@
 
     .card {
       width: 100%;
-      max-width: 344px;
-      background: linear-gradient(180deg, rgba(24, 42, 46, 0.96), rgba(14, 26, 30, 0.98));
+      max-width: 356px;
+      background: linear-gradient(180deg, rgba(24, 42, 46, 0.97), rgba(14, 26, 30, 0.99));
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 24px;
-      padding: 24px 20px;
+      padding: 20px 18px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.58);
     }
 
     .card-emoji {
-      font-size: 50px;
+      font-size: 44px;
       line-height: 1;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .card h1 {
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 800;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       letter-spacing: -0.3px;
     }
 
     .card p {
-      font-size: 14px;
-      line-height: 1.45;
+      font-size: 13.5px;
+      line-height: 1.42;
       color: rgba(255, 255, 255, 0.82);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+
+    .mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn.active {
+      background: rgba(67, 198, 116, 0.22);
+      border-color: #58d68d;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(67, 198, 116, 0.25);
+    }
+
+    .legend-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 15px;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.86);
+    }
+    .legend-chip {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .legend-chip.bonus {
+      background: rgba(255, 213, 79, 0.15);
+      border-color: rgba(255, 213, 79, 0.4);
+      color: #ffe082;
     }
 
     .stats-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .stat-box {
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 14px;
       padding: 10px;
     }
+    .stat-box.p1-box { border-color: rgba(88, 214, 141, 0.45); }
+    .stat-box.p2-box { border-color: rgba(255, 213, 79, 0.5); }
 
     .stat-label {
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: rgba(255, 255, 255, 0.55);
+      letter-spacing: 0.5px;
+      color: rgba(255, 255, 255, 0.6);
       margin-bottom: 4px;
     }
 
@@ -247,20 +355,11 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .legend {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 18px;
-      font-size: 12.5px;
-      color: rgba(255, 255, 255, 0.8);
-    }
-
     .btn-primary {
       width: 100%;
-      padding: 14px 18px;
+      padding: 13px 18px;
       border: none;
-      border-radius: 16px;
+      border-radius: 15px;
       background: linear-gradient(135deg, #43c674, #239b56);
       color: #fff;
       font-size: 16px;
@@ -277,12 +376,12 @@
     .theme-row {
       display: flex;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     .btn-ghost {
       flex: 1;
-      padding: 10px;
+      padding: 9px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.06);
@@ -296,6 +395,223 @@
       border-color: rgba(255, 224, 130, 0.6);
       color: #ffe082;
     }
+  
+    .btn-secondary {
+      width: 100%;
+      margin-top: 9px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 224, 130, 0.35);
+      background: rgba(255, 213, 79, 0.12);
+      color: #ffe082;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn-secondary:active {
+      transform: scale(0.97);
+      background: rgba(255, 213, 79, 0.22);
+    }
+
+    .rank-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(255, 213, 79, 0.12);
+      border: 1px solid rgba(255, 213, 79, 0.32);
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffe082;
+    }
+    .rank-banner.visible {
+      display: block;
+    }
+
+    /* Leaderboard modal */
+    #lbOverlay {
+      z-index: 30;
+    }
+
+    .lb-card {
+      max-width: 372px;
+      max-height: 84dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 16px 16px;
+      text-align: left;
+    }
+
+    .lb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .lb-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 19px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .lb-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .lb-mini-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lb-mini-btn:active {
+      transform: scale(0.92);
+    }
+
+    .lb-status {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+    .lb-status.warn {
+      color: #ffcc80;
+    }
+
+    .lb-list {
+      flex: 1;
+      min-height: 140px;
+      max-height: 46dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+      touch-action: pan-y;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 14px;
+    }
+    .lb-row.top1 {
+      background: linear-gradient(90deg, rgba(255, 213, 79, 0.2), rgba(255, 213, 79, 0.06));
+      border-color: rgba(255, 213, 79, 0.42);
+    }
+    .lb-row.top2 {
+      background: linear-gradient(90deg, rgba(207, 216, 220, 0.16), rgba(207, 216, 220, 0.05));
+      border-color: rgba(207, 216, 220, 0.34);
+    }
+    .lb-row.top3 {
+      background: linear-gradient(90deg, rgba(255, 171, 145, 0.16), rgba(255, 171, 145, 0.05));
+      border-color: rgba(255, 171, 145, 0.34);
+    }
+    .lb-row.me {
+      border-color: #58d68d;
+      box-shadow: inset 0 0 0 1px rgba(88, 214, 141, 0.45);
+    }
+
+    .lb-rank {
+      width: 28px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }
+
+    .lb-name {
+      flex: 1;
+      font-weight: 600;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lb-row.me .lb-name {
+      color: #9cffb8;
+    }
+
+    .lb-score {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #ffe082;
+      flex-shrink: 0;
+    }
+
+    .lb-empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .lb-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .lb-me-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+    }
+    .lb-me-name {
+      font-weight: 700;
+      color: #9cffb8;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 140px;
+    }
+
+    .lb-edit-btn {
+      padding: 5px 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .lb-edit-btn:active {
+      transform: scale(0.95);
+    }
+
   </style>
 </head>
 <body>
@@ -304,34 +620,60 @@
 
     <div class="hud">
       <div class="hud-left">
-        <div class="pill">
-          <span>🐊</span>
-          <span class="score-num" id="scoreEl">0</span>
-          <span class="combo-badge" id="comboEl">x2</span>
+        <div class="pill pill-p1" id="p1Pill">
+          <span class="dot-p1" id="p1Dot" style="display:none"></span>
+          <span id="p1Icon">🐊</span>
+          <span class="score-num" id="score1El">0</span>
+          <span class="combo-badge" id="combo1El">x2</span>
         </div>
         <div class="pill hearts" id="heartsEl">❤️❤️❤️❤️❤️</div>
       </div>
+
+      <div class="hud-center" id="timerWrap">
+        <div class="pill timer-pill" id="timerEl">60</div>
+      </div>
+
       <div class="hud-right">
-        <button class="icon-btn" id="themeBtn" title="День / Сумерки">🌙</button>
-        <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
-        <button class="icon-btn" id="vibroBtn" title="Вибрация">📳</button>
+        <div class="btn-strip">
+          <button class="icon-btn" id="lbHudBtn" title="Таблица лидеров">🏆</button>
+          <button class="icon-btn" id="menuBtn" title="Меню">☰</button>
+          <button class="icon-btn" id="themeBtn" title="День / Сумерки">🌙</button>
+          <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
+          <button class="icon-btn" id="vibroBtn" title="Вибрация">📳</button>
+        </div>
+        <div class="pill pill-p2 p2-score-wrap" id="p2Pill">
+          <span class="dot-p2"></span>
+          <span class="score-num score-p2" id="score2El">0</span>
+          <span class="combo-badge" id="combo2El">x2</span>
+        </div>
       </div>
     </div>
 
-    <div class="hint-bar" id="hintBar">Потяни кружок под крокодилом вниз и отпусти</div>
+    <div class="hint-bar" id="hintBar">Тяни кружок справа внизу и отпускай!</div>
 
     <!-- Start screen -->
     <div class="overlay" id="startOverlay">
       <div class="card">
         <div class="card-emoji">🐊🍗</div>
         <h1>Croco Snap</h1>
-        <p id="welcomeText">Курочки прыгают через реку по разным дугам. Зажми кружок-пружинку под крокодилом, плавно наведи прицел и отпусти!</p>
-        <div class="legend">
-          <span>🐔 +10</span>
-          <span>🐓 +20</span>
-          <span>✨ +50 и ❤️</span>
+        <p id="welcomeText">Хватай пернатых в полёте! Компактная кнопка-пружинка всегда на своём месте внизу.</p>
+
+        <div class="mode-row">
+          <button class="mode-btn active" id="mode1Btn">👤 1 игрок</button>
+          <button class="mode-btn" id="mode2Btn">👥 2 игрока</button>
         </div>
+
+        <div class="legend-grid">
+          <span class="legend-chip">🐔 Курица +10</span>
+          <span class="legend-chip">🦆 Утка +15</span>
+          <span class="legend-chip">🪿 Гусь +25</span>
+          <span class="legend-chip">🦃 Чёрный индюк +35</span>
+          <span class="legend-chip bonus">🕊️ Аист в небе +100 и ❤️</span>
+        </div>
+
         <button class="btn-primary" id="startBtn">Начать охоту</button>
+        <button class="btn-secondary" id="lbStartBtn">🏆 Таблица лидеров</button>
+
         <div class="theme-row">
           <button class="btn-ghost active" id="pickDusk">🌙 Сумерки</button>
           <button class="btn-ghost" id="pickDay">☀️ День</button>
@@ -342,45 +684,196 @@
     <!-- Game over screen -->
     <div class="overlay hidden" id="overOverlay">
       <div class="card">
-        <div class="card-emoji">🌅🐊</div>
-        <h1>Курочки удрали!</h1>
+        <div class="card-emoji" id="overEmoji">🌅🐊</div>
+        <h1 id="overTitle">Курочки удрали!</h1>
         <p id="overSubtitle">Неплохая охота в джунглях.</p>
         <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">Счёт</div>
-            <div class="stat-val" id="finalScore">0</div>
+          <div class="stat-box" id="statBox1">
+            <div class="stat-label" id="statLabel1">Счёт</div>
+            <div class="stat-val" id="statVal1">0</div>
           </div>
-          <div class="stat-box">
-            <div class="stat-label">Рекорд</div>
-            <div class="stat-val" id="bestScore">0</div>
+          <div class="stat-box" id="statBox2">
+            <div class="stat-label" id="statLabel2">Рекорд</div>
+            <div class="stat-val" id="statVal2">0</div>
           </div>
         </div>
+        <div class="rank-banner" id="overRankBanner"></div>
         <button class="btn-primary" id="restartBtn">Сыграть ещё раз</button>
+        <button class="btn-secondary" id="lbOverBtn">🏆 Таблица лидеров</button>
+        <div class="theme-row">
+          <button class="btn-ghost" id="backMenuBtn">Выбрать режим</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global Leaderboard overlay -->
+    <div class="overlay hidden" id="lbOverlay">
+      <div class="card lb-card">
+        <div class="lb-header">
+          <div class="lb-title"><span>🏆</span><span>Топ охотников</span></div>
+          <div class="lb-actions">
+            <button class="lb-mini-btn" id="lbRefreshBtn" title="Обновить">🔄</button>
+            <button class="lb-mini-btn" id="lbCloseBtn" title="Закрыть">✕</button>
+          </div>
+        </div>
+        <div class="lb-status" id="lbStatus">Загрузка таблицы лидеров...</div>
+        <div class="lb-list" id="lbList"></div>
+        <div class="lb-footer">
+          <div class="lb-me-info">
+            <span id="lbMeRank">#—</span>
+            <span class="lb-me-name" id="lbMeName">Игрок</span>
+            <span class="lb-score" id="lbMeScore">0</span>
+          </div>
+          <button class="lb-edit-btn" id="lbEditNameBtn">✏️ Ник</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
+    // =========================================================================
+    // ГЛОБАЛЬНАЯ ТАБЛИЦА ЛИДЕРОВ (Firebase Realtime Database)
+    // Вставь сюда свою ссылку из Firebase внутрь кавычек!
+    // Пример: const LEADERBOARD_URL = "https://croco-snap-default-rtdb.europe-west1.firebasedatabase.app";
+    const LEADERBOARD_URL = "";
+    // =========================================================================
+
     (() => {
-      // --- Telegram WebApp setup ---
+      // --- Telegram WebApp setup & swipe-close protection ---
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       if (tg) {
         try {
           tg.ready();
           tg.expand();
+          if (typeof tg.disableVerticalSwipes === 'function') {
+            tg.disableVerticalSwipes();
+          }
           tg.setHeaderColor('#16142e');
           tg.setBackgroundColor('#0d161b');
           const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
           if (user && user.first_name) {
             document.getElementById('welcomeText').textContent =
-              `${user.first_name}, курочки прыгают через речку по разным траекториям! Тяни кружок под крокодилом назад как рогатку и лови их в воздухе.`;
+              `${user.first_name}, лови куриц, уток, гусей, чёрных индюков и редкого аиста! Компактная кнопка-пружинка всегда на одном месте.`;
           }
         } catch (_) {}
       }
 
-      // --- Settings (persisted) ---
+      // Block browser scroll / pull-to-refresh on touch devices
+      document.addEventListener('touchmove', (e) => {
+        if (e.target === canvas) e.preventDefault();
+      }, { passive: false });
+
+      // --- Player Identity & Global Leaderboard (Firebase RTDB REST) ---
+      const LB_BASE = (LEADERBOARD_URL || '').trim().replace(/\/+$/, '').replace(/\/scores\.json$/i, '');
+      const LB_ENABLED = /^https:\/\/.+/i.test(LB_BASE);
+
+      function initPlayerProfile() {
+        const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+        if (tgUser && tgUser.id) {
+          const full = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ').trim();
+          const fallbackName = tgUser.username ? `@${tgUser.username}` : `Охотник #${String(tgUser.id).slice(-4)}`;
+          const savedCustom = localStorage.getItem('croco_custom_name') || '';
+          return {
+            uid: `tg_${tgUser.id}`,
+            name: (savedCustom || full || fallbackName).slice(0, 24),
+            isTelegram: true
+          };
+        }
+        let guestId = localStorage.getItem('croco_guest_id');
+        if (!guestId) {
+          guestId = 'guest_' + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem('croco_guest_id', guestId);
+        }
+        const savedName = localStorage.getItem('croco_custom_name') || `Кроко_${guestId.slice(-4).toUpperCase()}`;
+        return {
+          uid: guestId,
+          name: savedName.slice(0, 24),
+          isTelegram: false
+        };
+      }
+
+      const playerProfile = initPlayerProfile();
+      let lbEntries = [];
+      let lbPausedGame = false;
+      let lbLoading = false;
+
+      async function fetchGlobalScores() {
+        if (!LB_ENABLED) {
+          const localBest = Number(localStorage.getItem('croco_snap_best') || 0);
+          lbEntries = localBest > 0
+            ? [{ uid: playerProfile.uid, name: playerProfile.name, score: localBest }]
+            : [];
+          return { mode: 'local', entries: lbEntries };
+        }
+
+        // Try indexed top-50 query first; automatically fall back to plain /scores.json if rules/index not set yet
+        let res = await fetch(`${LB_BASE}/scores.json?orderBy="score"&limitToLast=50`, { cache: 'no-store' });
+        if (res.status === 400) {
+          res = await fetch(`${LB_BASE}/scores.json`, { cache: 'no-store' });
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const list = [];
+        if (data && typeof data === 'object') {
+          for (const [uid, item] of Object.entries(data)) {
+            if (!item || typeof item.score !== 'number' || item.score <= 0) continue;
+            list.push({
+              uid,
+              name: String(item.name || 'Охотник').slice(0, 24),
+              score: Math.floor(item.score)
+            });
+          }
+        }
+        list.sort((a, b) => b.score - a.score);
+        lbEntries = list;
+        return { mode: 'global', entries: list };
+      }
+
+      async function submitGlobalScore(candidateScore, forceNameSync = false) {
+        const cleanScore = Math.floor(Number(candidateScore) || 0);
+        if (!LB_ENABLED || cleanScore <= 0) return null;
+
+        // Read current remote entry first so we never attempt to overwrite a higher score from another device
+        let remoteScore = 0;
+        try {
+          const curRes = await fetch(`${LB_BASE}/scores/${encodeURIComponent(playerProfile.uid)}.json`, { cache: 'no-store' });
+          if (curRes.ok) {
+            const curData = await curRes.json();
+            if (curData && typeof curData.score === 'number') {
+              remoteScore = Math.floor(curData.score);
+            }
+          }
+        } catch (_) {}
+
+        const targetScore = Math.max(cleanScore, remoteScore);
+        if (targetScore > best) {
+          best = targetScore;
+          localStorage.setItem('croco_snap_best', String(best));
+        }
+
+        if (targetScore > remoteScore || forceNameSync) {
+          const payload = {
+            name: playerProfile.name.slice(0, 24),
+            score: targetScore,
+            updatedAt: Date.now()
+          };
+          const putRes = await fetch(`${LB_BASE}/scores/${encodeURIComponent(playerProfile.uid)}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+        }
+
+        const fetched = await fetchGlobalScores();
+        const idx = fetched.entries.findIndex(e => e.uid === playerProfile.uid);
+        return idx >= 0 ? { rank: idx + 1, total: fetched.entries.length, best: targetScore } : null;
+      }
+
+      // --- Settings ---
       let soundOn = localStorage.getItem('croco_sound') !== '0';
       let vibroOn = localStorage.getItem('croco_vibro') !== '0';
+      let gameMode = 1; // 1 or 2 players
 
       function haptic(type = 'light') {
         if (!vibroOn) return;
@@ -401,21 +894,20 @@
           try {
             const patterns = {
               selection: 10,
-              light: 16,
-              medium: 28,
-              heavy: [32, 24, 42],
-              success: [22, 22, 36],
-              warning: [45, 35, 45],
+              light: 15,
+              medium: 26,
+              heavy: [32, 22, 42],
+              success: [20, 20, 34],
+              warning: [42, 32, 42],
               error: [70, 40, 90]
             };
-            navigator.vibrate(patterns[type] || 18);
+            navigator.vibrate(patterns[type] || 16);
           } catch (_) {}
         }
       }
 
-      // --- Web Audio Synthesizer (zero external assets) ---
+      // --- Web Audio Synthesizer ---
       let audioCtx = null;
-
       function ensureAudio() {
         if (!soundOn) return null;
         if (!audioCtx) {
@@ -436,8 +928,8 @@
         const gain = ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(240 + level * 95, now);
-        gain.gain.setValueAtTime(0.05, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
         osc.connect(gain).connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.05);
@@ -446,7 +938,7 @@
       function playSplash(intensity = 1) {
         const ctx = ensureAudio();
         if (!ctx) return;
-        const dur = 0.22 * intensity;
+        const dur = 0.2 * intensity;
         const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
         const data = buf.getChannelData(0);
         for (let i = 0; i < data.length; i++) {
@@ -457,58 +949,107 @@
         const filter = ctx.createBiquadFilter();
         filter.type = 'bandpass';
         filter.frequency.setValueAtTime(900, ctx.currentTime);
-        filter.frequency.exponentialRampToValueAtTime(260, ctx.currentTime + dur);
+        filter.frequency.exponentialRampToValueAtTime(250, ctx.currentTime + dur);
         const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.22 * intensity, ctx.currentTime);
+        gain.gain.setValueAtTime(0.2 * intensity, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
         src.connect(filter).connect(gain).connect(ctx.destination);
         src.start();
       }
 
-      function playChomp(combo = 1) {
+      function playChomp(combo = 1, isBonus = false) {
         const ctx = ensureAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(190, now);
-        osc.frequency.exponentialRampToValueAtTime(55, now + 0.09);
+        osc.frequency.setValueAtTime(195, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.09);
         gain.gain.setValueAtTime(0.32, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
         osc.connect(gain).connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.11);
 
+        if (isBonus) {
+          // Bright 3-note fanfare for Stork catch
+          [587.33, 783.99, 1046.5].forEach((freq, idx) => {
+            const c = ctx.createOscillator();
+            const g = ctx.createGain();
+            c.type = 'sine';
+            c.frequency.setValueAtTime(freq, now + 0.04 + idx * 0.065);
+            g.gain.setValueAtTime(0.16, now + 0.04 + idx * 0.065);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.24 + idx * 0.065);
+            c.connect(g).connect(ctx.destination);
+            c.start(now + 0.04 + idx * 0.065);
+            c.stop(now + 0.25 + idx * 0.065);
+          });
+          return;
+        }
+
         const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
-        const freq = notes[Math.min(combo - 1, notes.length - 1)];
+        const freq = notes[Math.min(Math.max(0, combo - 1), notes.length - 1)];
         const chime = ctx.createOscillator();
         const cGain = ctx.createGain();
         chime.type = 'sine';
         chime.frequency.setValueAtTime(freq, now + 0.03);
-        chime.frequency.exponentialRampToValueAtTime(freq * 1.15, now + 0.18);
-        cGain.gain.setValueAtTime(0.16, now + 0.03);
-        cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        chime.frequency.exponentialRampToValueAtTime(freq * 1.15, now + 0.17);
+        cGain.gain.setValueAtTime(0.15, now + 0.03);
+        cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
         chime.connect(cGain).connect(ctx.destination);
         chime.start(now + 0.03);
-        chime.stop(now + 0.23);
+        chime.stop(now + 0.22);
       }
 
-      function playCluck(pitchScale = 1) {
+      function playBirdCall(species) {
         const ctx = ensureAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(420 * pitchScale, now);
-        osc.frequency.exponentialRampToValueAtTime(650 * pitchScale, now + 0.05);
-        osc.frequency.exponentialRampToValueAtTime(340 * pitchScale, now + 0.11);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        if (species === 'duck') {
+          // Nasal quack
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.12);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        } else if (species === 'goose') {
+          // Resonant honk
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(390, now + 0.15);
+          gain.gain.setValueAtTime(0.065, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        } else if (species === 'turkey') {
+          // Low gobble wobble
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.setValueAtTime(320, now + 0.04);
+          osc.frequency.setValueAtTime(220, now + 0.08);
+          osc.frequency.setValueAtTime(290, now + 0.12);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        } else if (species === 'stork') {
+          // Ethereal chime announcing rare stork
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(1174, now + 0.18);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        } else {
+          // Chicken cluck
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(430, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.05);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.11);
+          gain.gain.setValueAtTime(0.085, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        }
         osc.connect(gain).connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.13);
+        osc.stop(now + 0.26);
       }
 
       function playMiss() {
@@ -518,39 +1059,45 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(240, now);
-        osc.frequency.exponentialRampToValueAtTime(130, now + 0.18);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.frequency.setValueAtTime(230, now);
+        osc.frequency.exponentialRampToValueAtTime(125, now + 0.17);
+        gain.gain.setValueAtTime(0.075, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
         osc.connect(gain).connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.21);
+        osc.stop(now + 0.2);
       }
 
-      // --- Canvas & Sizing ---
+      // --- Canvas & Layout ---
       const canvas = document.getElementById('game');
       const ctx = canvas.getContext('2d');
       const wrap = document.getElementById('stage-wrap');
 
       let W = 400, H = 720, DPR = 1;
-      let bankY = 500, waterY = 540, leftBankW = 86, rightBankX = 314;
+      let bankY = 500, waterY = 540, leftBankW = 76, rightBankX = 324;
       let GRAVITY = 960;
 
-      // Dedicated slingshot control pad geometry (in river below crocodile)
-      let padY = 620;
-      let padMaxPull = 115;
+      // Compact fixed slingshot pad dimensions
+      let padMaxPull = 62;
+      let padRingR = 44;
+      let padKnobR = 17;
 
       function clamp(v, lo, hi) {
         return Math.max(lo, Math.min(hi, v));
       }
 
-      function getPadAnchor() {
-        // Anchor follows crocodile's horizontal spot smoothly, safely inside screen margins
-        const margin = Math.max(76, W * 0.2);
-        return {
-          x: clamp(croc.x, margin, W - margin),
-          y: padY
-        };
+      function getFixedPadAnchor(playerIndex) {
+        // Always in the exact same spot! Safe clearance from screen bottom so pulls never trigger OS/TG swipe.
+        const padY = clamp(H - 96, waterY + 56, H - 76);
+        if (gameMode === 1) {
+          // Fixed on the right side (comfortable thumb spot, never chases the croc)
+          return { x: W - Math.max(76, W * 0.21), y: padY };
+        }
+        // 2-Player mode: P1 Green fixed bottom-left, P2 Yellow fixed bottom-right
+        if (playerIndex === 0) {
+          return { x: Math.max(68, W * 0.20), y: padY };
+        }
+        return { x: W - Math.max(68, W * 0.20), y: padY };
       }
 
       function resize() {
@@ -562,30 +1109,33 @@
         canvas.height = Math.floor(H * DPR);
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-        // Leave generous room in the water for the pull-handle pad!
-        bankY = H * 0.675;
-        waterY = H * 0.725;
-        leftBankW = W * 0.21;
-        rightBankX = W * 0.79;
+        bankY = H * 0.685;
+        waterY = H * 0.735;
+        leftBankW = W * 0.185;
+        rightBankX = W * 0.815;
         GRAVITY = H * 1.32;
 
-        padY = waterY + (H - waterY) * 0.44;
-        padMaxPull = clamp(Math.min(W * 0.34, (H - waterY) * 0.56), 72, 130);
+        // Compact control dimensions
+        padMaxPull = clamp(Math.min(W * 0.16, (H - waterY) * 0.34), 48, 66);
+        padRingR = padMaxPull * 0.76;
+        padKnobR = clamp(padRingR * 0.38, 15, 19);
 
-        if (croc && croc.state === 'water') {
-          croc.x = clamp(croc.x, leftBankW + 34, rightBankX - 34);
-          croc.y = waterY + 5;
+        for (const cr of crocs) {
+          if (cr.state === 'water') {
+            cr.x = clamp(cr.x, leftBankW + 28, rightBankX - 28);
+            cr.y = waterY + 5;
+          }
         }
       }
 
       // --- Game State ---
       const MAX_HEARTS = 5;
+      const ROUND_DURATION_2P = 60;
       let theme = 'dusk';
       let running = false;
-      let score = 0;
       let best = Number(localStorage.getItem('croco_snap_best') || 0);
       let hearts = MAX_HEARTS;
-      let combo = 0;
+      let timeLeft2P = ROUND_DURATION_2P;
       let time = 0;
       let shakeTime = 0;
       let hitstop = 0;
@@ -609,56 +1159,93 @@
       const particles = [];
       const floatTexts = [];
       const ripples = [];
-      const chickens = [];
+      const birds = [];
+      let stork = null;
 
-      const croc = {
-        x: 200,
-        y: 545,
-        vx: 0,
-        vy: 0,
-        angle: -Math.PI / 2,
-        state: 'water', // 'water' | 'air'
-        jawOpen: 0,
-        chompTimer: 0,
-        caughtInJump: 0,
-        cooldown: 0
-      };
+      function createCroc(id, palette, startX) {
+        return {
+          id,
+          palette, // 'green' | 'yellow'
+          x: startX,
+          y: 545,
+          vx: 0,
+          vy: 0,
+          angle: -Math.PI / 2,
+          state: 'water', // 'water' | 'air'
+          jawOpen: 0,
+          chompTimer: 0,
+          caughtInJump: 0,
+          cooldown: 0,
+          score: 0,
+          combo: 0,
+          sling: {
+            active: false,
+            pointerId: null,
+            anchorX: 200,
+            anchorY: 620,
+            targetPx: 0,
+            targetPy: 0,
+            px: 0,
+            py: 0,
+            vx: 0,
+            vy: 0,
+            power: 0,
+            valid: false,
+            lastNotch: 0
+          }
+        };
+      }
 
-      // Smooth Slingshot Knob State
-      const sling = {
-        active: false,
-        pointerId: null,
-        anchorX: 200,
-        anchorY: 620,
-        // Target pull offset from anchor (down/side = pull back)
-        targetPx: 0,
-        targetPy: 0,
-        // Smoothed pull offset (spring/lerp damping -> buttery feel, no twitching!)
-        px: 0,
-        py: 0,
-        vx: 0,
-        vy: 0,
-        power: 0,
-        valid: false,
-        lastNotch: 0
-      };
+      let crocs = [createCroc(0, 'green', 200)];
 
       let spawnTimer = 0.5;
-      let jumpDecisionTimer = 1.0;
+      let jumpDecisionTimer = 0.9;
+      let storkTimer = 11;
 
       // --- UI refs ---
-      const scoreEl = document.getElementById('scoreEl');
-      const comboEl = document.getElementById('comboEl');
+      const score1El = document.getElementById('score1El');
+      const combo1El = document.getElementById('combo1El');
+      const score2El = document.getElementById('score2El');
+      const combo2El = document.getElementById('combo2El');
+      const p1Dot = document.getElementById('p1Dot');
+      const p1Icon = document.getElementById('p1Icon');
+      const p2Pill = document.getElementById('p2Pill');
       const heartsEl = document.getElementById('heartsEl');
+      const timerWrap = document.getElementById('timerWrap');
+      const timerEl = document.getElementById('timerEl');
       const hintBar = document.getElementById('hintBar');
       const startOverlay = document.getElementById('startOverlay');
       const overOverlay = document.getElementById('overOverlay');
-      const finalScoreEl = document.getElementById('finalScore');
-      const bestScoreEl = document.getElementById('bestScore');
+      const overEmoji = document.getElementById('overEmoji');
+      const overTitle = document.getElementById('overTitle');
       const overSubtitle = document.getElementById('overSubtitle');
+      const statBox1 = document.getElementById('statBox1');
+      const statBox2 = document.getElementById('statBox2');
+      const statLabel1 = document.getElementById('statLabel1');
+      const statLabel2 = document.getElementById('statLabel2');
+      const statVal1 = document.getElementById('statVal1');
+      const statVal2 = document.getElementById('statVal2');
+
+      const overRankBanner = document.getElementById('overRankBanner');
+      const lbOverlay = document.getElementById('lbOverlay');
+      const lbStatus = document.getElementById('lbStatus');
+      const lbList = document.getElementById('lbList');
+      const lbMeRank = document.getElementById('lbMeRank');
+      const lbMeName = document.getElementById('lbMeName');
+      const lbMeScore = document.getElementById('lbMeScore');
+      const lbHudBtn = document.getElementById('lbHudBtn');
+      const lbStartBtn = document.getElementById('lbStartBtn');
+      const lbOverBtn = document.getElementById('lbOverBtn');
+      const lbRefreshBtn = document.getElementById('lbRefreshBtn');
+      const lbCloseBtn = document.getElementById('lbCloseBtn');
+      const lbEditNameBtn = document.getElementById('lbEditNameBtn');
+
+      const menuBtn = document.getElementById('menuBtn');
       const themeBtn = document.getElementById('themeBtn');
       const soundBtn = document.getElementById('soundBtn');
       const vibroBtn = document.getElementById('vibroBtn');
+      const mode1Btn = document.getElementById('mode1Btn');
+      const mode2Btn = document.getElementById('mode2Btn');
       const pickDusk = document.getElementById('pickDusk');
       const pickDay = document.getElementById('pickDay');
 
@@ -669,15 +1256,51 @@
         vibroBtn.classList.toggle('is-off', !vibroOn);
       }
 
+      function setMode(m) {
+        gameMode = m;
+        mode1Btn.classList.toggle('active', m === 1);
+        mode2Btn.classList.toggle('active', m === 2);
+      }
+
       function updateHud() {
-        scoreEl.textContent = score;
-        if (combo >= 2) {
-          comboEl.textContent = `x${combo}`;
-          comboEl.classList.add('visible');
+        const c1 = crocs[0];
+        score1El.textContent = c1 ? c1.score : 0;
+        if (c1 && c1.combo >= 2) {
+          combo1El.textContent = `x${c1.combo}`;
+          combo1El.classList.add('visible');
         } else {
-          comboEl.classList.remove('visible');
+          combo1El.classList.remove('visible');
         }
-        heartsEl.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🖤'.repeat(Math.max(0, MAX_HEARTS - hearts));
+
+        if (gameMode === 2) {
+          p1Dot.style.display = 'inline-block';
+          p1Icon.style.display = 'none';
+          score1El.classList.add('score-p1');
+          heartsEl.style.display = 'none';
+          timerWrap.classList.add('visible');
+          p2Pill.classList.add('visible');
+
+          const c2 = crocs[1];
+          score2El.textContent = c2 ? c2.score : 0;
+          if (c2 && c2.combo >= 2) {
+            combo2El.textContent = `x${c2.combo}`;
+            combo2El.classList.add('visible');
+          } else {
+            combo2El.classList.remove('visible');
+          }
+
+          const sec = Math.max(0, Math.ceil(timeLeft2P));
+          timerEl.textContent = `⏱ ${sec}`;
+          timerEl.classList.toggle('urgent', sec <= 10);
+        } else {
+          p1Dot.style.display = 'none';
+          p1Icon.style.display = 'inline';
+          score1El.classList.remove('score-p1');
+          heartsEl.style.display = 'flex';
+          timerWrap.classList.remove('visible');
+          p2Pill.classList.remove('visible');
+          heartsEl.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🖤'.repeat(Math.max(0, MAX_HEARTS - hearts));
+        }
       }
 
       function setTheme(next) {
@@ -692,12 +1315,25 @@
         }
       }
 
-      themeBtn.addEventListener('click', () => {
-        setTheme(theme === 'dusk' ? 'day' : 'dusk');
-        haptic('light');
-      });
+      mode1Btn.addEventListener('click', () => { setMode(1); haptic('selection'); });
+      mode2Btn.addEventListener('click', () => { setMode(2); haptic('selection'); });
+      themeBtn.addEventListener('click', () => { setTheme(theme === 'dusk' ? 'day' : 'dusk'); haptic('light'); });
       pickDusk.addEventListener('click', () => { setTheme('dusk'); haptic('selection'); });
       pickDay.addEventListener('click', () => { setTheme('day'); haptic('selection'); });
+
+      menuBtn.addEventListener('click', () => {
+        running = false;
+        for (const cr of crocs) {
+          cr.sling.active = false;
+          cr.sling.pointerId = null;
+          cr.sling.targetPx = 0;
+          cr.sling.targetPy = 0;
+        }
+        overOverlay.classList.add('hidden');
+        overRankBanner.classList.remove('visible');
+        startOverlay.classList.remove('hidden');
+        haptic('light');
+      });
 
       soundBtn.addEventListener('click', () => {
         soundOn = !soundOn;
@@ -717,76 +1353,254 @@
         if (vibroOn) haptic('medium');
       });
 
+      // --- Leaderboard UI logic ---
+      function renderLeaderboard(entries, mode) {
+        lbList.textContent = '';
+        const top = entries.slice(0, 25);
+
+        if (top.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'lb-empty';
+          empty.textContent = mode === 'global'
+            ? 'Пока никто не попал в таблицу. Сыграй раунд в режиме «1 игрок» и стань первым! 🐊'
+            : 'Сыграй раунд в режиме «1 игрок», чтобы записать свой первый рекорд!';
+          lbList.appendChild(empty);
+        } else {
+          top.forEach((item, idx) => {
+            const row = document.createElement('div');
+            row.className = 'lb-row';
+            if (idx === 0) row.classList.add('top1');
+            else if (idx === 1) row.classList.add('top2');
+            else if (idx === 2) row.classList.add('top3');
+            if (item.uid === playerProfile.uid) row.classList.add('me');
+
+            const rankEl = document.createElement('div');
+            rankEl.className = 'lb-rank';
+            rankEl.textContent = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}`));
+
+            const nameEl = document.createElement('div');
+            nameEl.className = 'lb-name';
+            nameEl.textContent = item.name;
+
+            const scoreEl = document.createElement('div');
+            scoreEl.className = 'lb-score';
+            scoreEl.textContent = String(item.score);
+
+            row.appendChild(rankEl);
+            row.appendChild(nameEl);
+            row.appendChild(scoreEl);
+            lbList.appendChild(row);
+          });
+        }
+
+        const myIdx = entries.findIndex(e => e.uid === playerProfile.uid);
+        const myScore = myIdx >= 0 ? entries[myIdx].score : best;
+        lbMeRank.textContent = myIdx >= 0 ? `#${myIdx + 1}` : '#—';
+        lbMeName.textContent = playerProfile.name;
+        lbMeScore.textContent = String(myScore || 0);
+      }
+
+      async function loadLeaderboardView() {
+        if (lbLoading) return;
+        lbLoading = true;
+        lbStatus.classList.remove('warn');
+        lbStatus.textContent = LB_ENABLED ? 'Загрузка мирового рейтинга...' : 'Локальный режим (база ещё не подключена).';
+        try {
+          if (LB_ENABLED && best > 0) {
+            // Quietly sync local best if not yet uploaded
+            try { await submitGlobalScore(best, false); } catch (_) {}
+          }
+          const res = await fetchGlobalScores();
+          renderLeaderboard(res.entries, res.mode);
+          if (res.mode === 'global') {
+            lbStatus.textContent = `Глобальный рейтинг • игроков в топе: ${res.entries.length}`;
+          } else {
+            lbStatus.classList.add('warn');
+            lbStatus.textContent = 'Показан локальный рекорд. Вставь ссылку Firebase в LEADERBOARD_URL в index.html, чтобы рейтинг стал общим для всех.';
+          }
+        } catch (err) {
+          lbStatus.classList.add('warn');
+          lbStatus.textContent = 'Не удалось загрузить рейтинг. Проверь интернет или правила базы Firebase.';
+          const localBest = Number(localStorage.getItem('croco_snap_best') || 0);
+          renderLeaderboard(localBest > 0 ? [{ uid: playerProfile.uid, name: playerProfile.name, score: localBest }] : [], 'local');
+        } finally {
+          lbLoading = false;
+        }
+      }
+
+      function openLeaderboard() {
+        if (running) {
+          lbPausedGame = true;
+          running = false;
+          for (const cr of crocs) {
+            cr.sling.active = false;
+            cr.sling.pointerId = null;
+            cr.sling.targetPx = 0;
+            cr.sling.targetPy = 0;
+          }
+        } else {
+          lbPausedGame = false;
+        }
+        lbOverlay.classList.remove('hidden');
+        haptic('light');
+        loadLeaderboardView();
+      }
+
+      function closeLeaderboard() {
+        lbOverlay.classList.add('hidden');
+        if (lbPausedGame) {
+          lbPausedGame = false;
+          running = true;
+        }
+        haptic('selection');
+      }
+
+      lbHudBtn.addEventListener('click', openLeaderboard);
+      lbStartBtn.addEventListener('click', openLeaderboard);
+      lbOverBtn.addEventListener('click', openLeaderboard);
+      lbRefreshBtn.addEventListener('click', () => { haptic('selection'); loadLeaderboardView(); });
+      lbCloseBtn.addEventListener('click', closeLeaderboard);
+      lbOverlay.addEventListener('click', (e) => {
+        if (e.target === lbOverlay) closeLeaderboard();
+      });
+
+      lbEditNameBtn.addEventListener('click', async () => {
+        const entered = window.prompt('Как тебя показывать в таблице лидеров? (до 24 символов)', playerProfile.name);
+        if (!entered) return;
+        const clean = entered.trim().slice(0, 24);
+        if (!clean) return;
+        playerProfile.name = clean;
+        localStorage.setItem('croco_custom_name', clean);
+        lbMeName.textContent = clean;
+        haptic('success');
+        if (LB_ENABLED && best > 0) {
+          lbStatus.textContent = 'Обновляем имя в рейтинге...';
+          try {
+            await submitGlobalScore(best, true);
+          } catch (_) {}
+        }
+        loadLeaderboardView();
+      });
+
       // --- Effects helpers ---
-      function spawnSplash(x, y, count = 16, power = 1) {
+      function spawnSplash(x, y, count = 15, power = 1) {
         for (let i = 0; i < count; i++) {
           const ang = -Math.PI * (0.12 + Math.random() * 0.76);
-          const spd = (115 + Math.random() * 210) * power;
+          const spd = (110 + Math.random() * 195) * power;
           particles.push({
             kind: 'drop',
-            x: x + (Math.random() - 0.5) * 28,
+            x: x + (Math.random() - 0.5) * 26,
             y,
             vx: Math.cos(ang) * spd,
             vy: Math.sin(ang) * spd,
-            r: 2.5 + Math.random() * 3.8,
-            life: 0.45 + Math.random() * 0.35,
-            maxLife: 0.8,
+            r: 2.3 + Math.random() * 3.5,
+            life: 0.42 + Math.random() * 0.34,
+            maxLife: 0.76,
             color: theme === 'dusk' ? '#7ce8ff' : '#d4f7ff'
           });
         }
-        ripples.push({ x, y: waterY + 4, r: 10, maxR: 56 * power, life: 0.65, maxLife: 0.65 });
+        ripples.push({ x, y: waterY + 4, r: 10, maxR: 52 * power, life: 0.62, maxLife: 0.62 });
       }
 
-      function spawnFeathers(x, y, mainColor, isGold) {
-        for (let i = 0; i < (isGold ? 20 : 13); i++) {
+      function spawnFeathers(x, y, colors, isBonus = false) {
+        const count = isBonus ? 24 : 14;
+        for (let i = 0; i < count; i++) {
           const ang = Math.random() * Math.PI * 2;
-          const spd = 70 + Math.random() * 190;
+          const spd = 70 + Math.random() * (isBonus ? 220 : 175);
           particles.push({
-            kind: isGold && i % 2 === 0 ? 'star' : 'feather',
+            kind: isBonus && i % 2 === 0 ? 'star' : 'feather',
             x,
             y,
             vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 60,
+            vy: Math.sin(ang) * spd - 55,
             rot: Math.random() * Math.PI * 2,
             vrot: (Math.random() - 0.5) * 9,
-            r: 5 + Math.random() * 4,
+            r: 4.5 + Math.random() * 4.2,
             life: 0.65 + Math.random() * 0.45,
             maxLife: 1.1,
-            color: isGold ? '#ffd54f' : (i % 3 === 0 ? '#ff6f61' : mainColor)
+            color: colors[i % colors.length]
           });
         }
       }
 
-      function addFloatText(x, y, text, color = '#ffe082', size = 20) {
-        floatTexts.push({ x, y, text, color, size, life: 0.95, maxLife: 0.95 });
+      function addFloatText(x, y, text, color = '#ffe082', size = 19) {
+        floatTexts.push({ x, y, text, color, size, life: 1.0, maxLife: 1.0 });
       }
 
-      // --- Chicken logic with varied arcs & speeds ---
-      const JUMP_PROFILES = [
-        { name: 'highSlow',  minArc: 0.46, maxArc: 0.54, minT: 1.75, maxT: 2.15 }, // высокая плавная свечка
-        { name: 'highMid',   minArc: 0.38, maxArc: 0.48, minT: 1.35, maxT: 1.65 }, // высокая бодрая дуга
-        { name: 'classic',   minArc: 0.27, maxArc: 0.37, minT: 1.25, maxT: 1.60 }, // обычная дуга
-        { name: 'lowFast',   minArc: 0.14, maxArc: 0.22, minT: 0.92, maxT: 1.18 }, // низкий быстрый рывок
-        { name: 'lowFloat',  minArc: 0.19, maxArc: 0.27, minT: 1.48, maxT: 1.82 }  // низкий неторопливый полёт
-      ];
+      // --- Bird Species & Flight Profiles ---
+      const SPECIES_CONFIG = {
+        chicken: {
+          points: 10,
+          colors: ['#ffffff', '#ffe0b2', '#e53935'],
+          profiles: [
+            { minArc: 0.25, maxArc: 0.37, minT: 1.25, maxT: 1.62 },
+            { minArc: 0.36, maxArc: 0.45, minT: 1.50, maxT: 1.85 }
+          ]
+        },
+        duck: {
+          points: 15,
+          colors: ['#8d6e63', '#2e7d32', '#d7ccc8'],
+          // Lower & slower steady glide
+          profiles: [
+            { minArc: 0.15, maxArc: 0.24, minT: 1.58, maxT: 2.02 }
+          ]
+        },
+        goose: {
+          points: 25,
+          colors: ['#eceff1', '#90a4ae', '#ff9800'],
+          // High & brisk sweeping arc
+          profiles: [
+            { minArc: 0.41, maxArc: 0.52, minT: 1.20, maxT: 1.52 }
+          ]
+        },
+        turkey: {
+          points: 35,
+          colors: ['#262626', '#4a3525', '#d32f2f', '#546e7a'],
+          // Fast, heavy, punchy mid-low leap
+          profiles: [
+            { minArc: 0.20, maxArc: 0.31, minT: 0.96, maxT: 1.24 }
+          ]
+        }
+      };
 
-      function spawnChicken() {
-        const grazingCount = chickens.filter(c => c.state === 'graze' || c.state === 'telegraph').length;
-        if (grazingCount >= 4) return;
+      function getTotalScore() {
+        return crocs.reduce((sum, c) => sum + c.score, 0);
+      }
 
-        const fromRight = score >= 50 && Math.random() < 0.28;
+      function pickSpecies() {
+        const total = getTotalScore();
         const r = Math.random();
-        let type = 'normal';
-        if (r < 0.11) type = 'gold';
-        else if (r < 0.38 && score >= 20) type = 'fast';
+        if (gameMode === 2 || total >= 40) {
+          if (r < 0.16) return 'turkey';
+          if (r < 0.38) return 'goose';
+          if (r < 0.66) return 'duck';
+          return 'chicken';
+        } else if (total >= 15) {
+          if (r < 0.22) return 'goose';
+          if (r < 0.52) return 'duck';
+          return 'chicken';
+        }
+        return r < 0.35 ? 'duck' : 'chicken';
+      }
 
-        const startX = fromRight ? W + 18 : -18;
+      function spawnBankBird() {
+        const maxGrazing = gameMode === 2 ? 6 : 4;
+        const grazingCount = birds.filter(b => b.state === 'graze' || b.state === 'telegraph').length;
+        if (grazingCount >= maxGrazing) return;
+
+        const total = getTotalScore();
+        const fromRight = gameMode === 2
+          ? Math.random() < 0.5
+          : (total >= 35 && Math.random() < 0.3);
+
+        const species = pickSpecies();
+        const startX = fromRight ? W + 22 : -22;
         const targetGrazeX = fromRight
-          ? rightBankX + 16 + Math.random() * (W - rightBankX - 34)
-          : 16 + Math.random() * (leftBankW - 34);
+          ? rightBankX + 14 + Math.random() * (W - rightBankX - 30)
+          : 14 + Math.random() * (leftBankW - 30);
 
-        chickens.push({
-          type,
+        birds.push({
+          species,
           fromRight,
           x: startX,
           y: bankY - 12,
@@ -795,113 +1609,120 @@
           vy: 0,
           gravity: GRAVITY,
           state: 'enter',
-          timer: 0.5 + Math.random() * 1.4,
+          timer: 0.45 + Math.random() * 1.3,
           peckPhase: Math.random() * Math.PI * 2,
-          wingPhase: 0,
+          wingPhase: Math.random() * Math.PI * 2,
           dir: fromRight ? -1 : 1,
           crouch: 0
         });
       }
 
-      function launchChicken(c) {
-        c.state = 'jump';
-        c.crouch = 0;
+      function launchBird(b) {
+        b.state = 'jump';
+        b.crouch = 0;
 
-        const diffScale = Math.min(1, score / 300);
-        let profile;
-        if (c.type === 'fast') {
-          profile = Math.random() < 0.65 ? JUMP_PROFILES[3] : JUMP_PROFILES[1];
-        } else if (c.type === 'gold') {
-          profile = Math.random() < 0.6 ? JUMP_PROFILES[0] : JUMP_PROFILES[4];
-        } else {
-          profile = JUMP_PROFILES[Math.floor(Math.random() * JUMP_PROFILES.length)];
-        }
+        const cfg = SPECIES_CONFIG[b.species];
+        const profile = cfg.profiles[Math.floor(Math.random() * cfg.profiles.length)];
+        const diffScale = Math.min(1, getTotalScore() / 360);
 
-        // Compute exact flight time & peak height so every chicken feels distinct
         let T = profile.minT + Math.random() * (profile.maxT - profile.minT);
-        T *= (1 - diffScale * 0.16);
-        T = clamp(T, 0.85, 2.2);
+        T *= (1 - diffScale * 0.14);
+        T = clamp(T, 0.88, 2.25);
 
         const rawArc = H * (profile.minArc + Math.random() * (profile.maxArc - profile.minArc));
-        const maxSafeArc = Math.max(90, bankY - H * 0.15); // never fly under top HUD
-        const arcH = clamp(rawArc, 68, maxSafeArc);
+        const maxSafeArc = Math.max(90, bankY - H * 0.16);
+        const arcH = clamp(rawArc, 62, maxSafeArc);
 
-        const landingX = c.fromRight
-          ? 14 + Math.random() * (leftBankW - 26)
-          : rightBankX + 12 + Math.random() * (W - rightBankX - 26);
+        const landingX = b.fromRight
+          ? 12 + Math.random() * (leftBankW - 24)
+          : rightBankX + 12 + Math.random() * (W - rightBankX - 24);
 
-        // Exact parabolic formula: y(t) = y0 + vy*t + 0.5*g*t^2 with peak = arcH at t = T/2
-        c.gravity = (8 * arcH) / (T * T);
-        c.vx = (landingX - c.x) / T;
-        c.vy = -(4 * arcH) / T;
-        c.dir = c.vx >= 0 ? 1 : -1;
+        b.gravity = (8 * arcH) / (T * T);
+        b.vx = (landingX - b.x) / T;
+        b.vy = -(4 * arcH) / T;
+        b.dir = b.vx >= 0 ? 1 : -1;
       }
 
-      // --- Smooth Slingshot Control ---
-      function updateSlingshotPhysics(dt) {
-        const anchor = getPadAnchor();
-        sling.anchorX = anchor.x;
-        sling.anchorY = anchor.y;
+      // Rare high-flying Stork bonus
+      function spawnStork() {
+        const fromRight = Math.random() < 0.5;
+        // Flies high across the upper sky at varied altitudes (reachable only with strong jump!)
+        const minAlt = H * 0.15;
+        const maxAlt = H * 0.34;
+        const baseY = minAlt + Math.random() * (maxAlt - minAlt);
+        const speed = W * (0.20 + Math.random() * 0.10);
 
-        // Exponential damping: smooth when aiming, snappy spring-back when released
-        const smoothRate = sling.active ? 18 : 22;
+        stork = {
+          x: fromRight ? W + 45 : -45,
+          y: baseY,
+          baseY,
+          vx: fromRight ? -speed : speed,
+          dir: fromRight ? -1 : 1,
+          wingPhase: 0
+        };
+        playBirdCall('stork');
+      }
+
+      // --- Smooth Slingshot Control (per crocodile, fixed pad!) ---
+      function updateCrocSling(cr, dt) {
+        const s = cr.sling;
+        const anchor = getFixedPadAnchor(cr.id);
+        s.anchorX = anchor.x;
+        s.anchorY = anchor.y;
+
+        const smoothRate = s.active ? 19 : 24;
         const alpha = 1 - Math.exp(-smoothRate * dt);
-        sling.px += (sling.targetPx - sling.px) * alpha;
-        sling.py += (sling.targetPy - sling.py) * alpha;
+        s.px += (s.targetPx - s.px) * alpha;
+        s.py += (s.targetPy - s.py) * alpha;
 
-        if (!sling.active) {
-          sling.valid = false;
-          sling.power = 0;
-          sling.lastNotch = 0;
+        if (!s.active) {
+          s.valid = false;
+          s.power = 0;
+          s.lastNotch = 0;
           return;
         }
 
-        // Pull vector: pulling DOWN (py > 0) aims UP (launchVy < 0)
-        const pullDist = Math.hypot(sling.px, sling.py);
-        const deadZone = 16;
+        const pullDist = Math.hypot(s.px, s.py);
+        const deadZone = 11;
 
-        // Cancel if user pulls back into center deadzone or pushes upward
-        if (pullDist < deadZone || sling.py < 8) {
-          sling.valid = false;
-          sling.power = 0;
-          sling.lastNotch = 0;
+        if (pullDist < deadZone || s.py < 6) {
+          s.valid = false;
+          s.power = 0;
+          s.lastNotch = 0;
           return;
         }
 
         const effective = clamp((pullDist - deadZone) / (padMaxPull - deadZone), 0, 1);
-        // Launch direction is opposite to pull vector
-        let dx = -sling.px;
-        let dy = -sling.py;
+        let dx = -s.px;
+        let dy = -s.py;
         const len = Math.hypot(dx, dy) || 1;
         let ux = dx / len;
         let uy = dy / len;
 
-        // Clamp horizontal angle so crocodile always leaps meaningfully upward
-        const minUpComponent = -0.36;
+        const minUpComponent = -0.34;
         if (uy > minUpComponent) {
           uy = minUpComponent;
           const rem = Math.sqrt(Math.max(0.01, 1 - uy * uy));
           ux = Math.sign(ux || 1) * rem;
         }
 
-        // Smooth progressive power curve
-        const minSpeed = H * 0.50;
-        const maxSpeed = Math.max(H * 1.28, W * 0.96);
-        const speed = minSpeed + (maxSpeed - minSpeed) * Math.pow(effective, 1.08);
+        // Max power tuned so a ~90-100% pull can reach the high-flying Stork!
+        const minSpeed = H * 0.48;
+        const maxSpeed = Math.max(H * 1.36, W * 1.02);
+        const speed = minSpeed + (maxSpeed - minSpeed) * Math.pow(effective, 1.05);
 
-        sling.vx = ux * speed;
-        sling.vy = uy * speed;
-        sling.power = effective;
-        sling.valid = true;
+        s.vx = ux * speed;
+        s.vy = uy * speed;
+        s.power = effective;
+        s.valid = true;
 
-        // Subtle tactile notches as you stretch the spring (25%, 55%, 85%)
         const notch = effective > 0.85 ? 3 : (effective > 0.55 ? 2 : (effective > 0.25 ? 1 : 0));
-        if (notch !== sling.lastNotch) {
-          if (notch > sling.lastNotch) {
+        if (notch !== s.lastNotch) {
+          if (notch > s.lastNotch) {
             haptic('selection');
             playStretchTick(notch);
           }
-          sling.lastNotch = notch;
+          s.lastNotch = notch;
         }
       }
 
@@ -910,125 +1731,154 @@
         return { x: e.clientX - rect.left, y: e.clientY - rect.top };
       }
 
-      function setTargetPullFromPointer(p) {
-        let dx = p.x - sling.anchorX;
-        let dy = p.y - sling.anchorY;
-        // Clamp inside the circular slingshot pad radius
+      function setTargetPull(cr, p) {
+        const s = cr.sling;
+        let dx = p.x - s.anchorX;
+        let dy = p.y - s.anchorY;
         const dist = Math.hypot(dx, dy);
         if (dist > padMaxPull) {
           dx = (dx / dist) * padMaxPull;
           dy = (dy / dist) * padMaxPull;
         }
-        // Keep knob from sliding way above water
-        dy = Math.max(-18, dy);
-        sling.targetPx = dx;
-        sling.targetPy = dy;
+        dy = Math.max(-14, dy);
+        s.targetPx = dx;
+        s.targetPy = dy;
       }
 
       canvas.addEventListener('pointerdown', (e) => {
         if (!running) return;
         ensureAudio();
-        if (croc.state !== 'water' || croc.cooldown > 0) return;
-
         const p = getCanvasPoint(e);
-        const anchor = getPadAnchor();
-        const distToPad = Math.hypot(p.x - anchor.x, p.y - anchor.y);
-        const distToCroc = Math.hypot(p.x - croc.x, p.y - croc.y);
 
-        // Allow grabbing the dedicated pull knob/pad, the crocodile, or anywhere in the lower river zone
-        const inControlZone = distToPad <= padMaxPull * 1.15 || distToCroc <= 72 || p.y >= waterY - 24;
-        if (!inControlZone) return;
+        // Find the matching idle crocodile whose fixed pad was touched
+        let chosen = null;
+        let bestDist = Infinity;
 
-        sling.active = true;
-        sling.pointerId = e.pointerId;
-        sling.anchorX = anchor.x;
-        sling.anchorY = anchor.y;
-        sling.lastNotch = 0;
+        for (const cr of crocs) {
+          if (cr.state !== 'water' || cr.cooldown > 0 || cr.sling.active) continue;
+          const a = getFixedPadAnchor(cr.id);
+          const d = Math.hypot(p.x - a.x, p.y - a.y);
 
-        // If user grabbed directly on the center knob, start smoothly at 0;
-        // if slightly offset in the ring, smoothly pull toward finger
-        if (distToPad < 34) {
-          sling.targetPx = 0;
-          sling.targetPy = 0;
+          if (gameMode === 1) {
+            // In 1P mode: generous hit radius around the fixed pad
+            if (d <= padMaxPull * 1.55) {
+              chosen = cr;
+              bestDist = d;
+            }
+          } else {
+            // In 2P mode: left half controls P1 pad, right half controls P2 pad
+            const onOwnHalf = (cr.id === 0 && p.x < W * 0.5) || (cr.id === 1 && p.x >= W * 0.5);
+            if (onOwnHalf && d <= padMaxPull * 1.65 && d < bestDist) {
+              chosen = cr;
+              bestDist = d;
+            }
+          }
+        }
+
+        if (!chosen) return;
+
+        const s = chosen.sling;
+        const a = getFixedPadAnchor(chosen.id);
+        s.active = true;
+        s.pointerId = e.pointerId;
+        s.anchorX = a.x;
+        s.anchorY = a.y;
+        s.lastNotch = 0;
+
+        if (bestDist < 26) {
+          s.targetPx = 0;
+          s.targetPy = 0;
         } else {
-          setTargetPullFromPointer(p);
+          setTargetPull(chosen, p);
         }
 
         haptic('light');
-        canvas.setPointerCapture(e.pointerId);
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       });
 
       canvas.addEventListener('pointermove', (e) => {
-        if (!sling.active || e.pointerId !== sling.pointerId) return;
-        setTargetPullFromPointer(getCanvasPoint(e));
+        for (const cr of crocs) {
+          if (cr.sling.active && cr.sling.pointerId === e.pointerId) {
+            setTargetPull(cr, getCanvasPoint(e));
+            break;
+          }
+        }
       });
 
       function endDrag(e) {
-        if (!sling.active || e.pointerId !== sling.pointerId) return;
-        const shouldLaunch = sling.valid && croc.state === 'water';
-        const launchVx = sling.vx;
-        const launchVy = sling.vy;
-        const launchPower = sling.power;
+        for (const cr of crocs) {
+          const s = cr.sling;
+          if (!s.active || s.pointerId !== e.pointerId) continue;
 
-        sling.active = false;
-        sling.pointerId = null;
-        sling.targetPx = 0;
-        sling.targetPy = 0;
+          const shouldLaunch = s.valid && cr.state === 'water';
+          const launchVx = s.vx;
+          const launchVy = s.vy;
+          const launchPower = s.power;
 
-        if (shouldLaunch) {
-          croc.state = 'air';
-          croc.vx = launchVx;
-          croc.vy = launchVy;
-          croc.caughtInJump = 0;
-          croc.jawOpen = 1;
-          spawnSplash(croc.x, waterY, 18, 0.8 + launchPower * 0.6);
-          playSplash(0.85 + launchPower * 0.45);
-          haptic('medium');
-          if (!firstJumpDone) {
-            firstJumpDone = true;
-            hintBar.classList.add('hidden');
+          s.active = false;
+          s.pointerId = null;
+          s.targetPx = 0;
+          s.targetPy = 0;
+
+          if (shouldLaunch) {
+            cr.state = 'air';
+            cr.vx = launchVx;
+            cr.vy = launchVy;
+            cr.caughtInJump = 0;
+            cr.jawOpen = 1;
+            spawnSplash(cr.x, waterY, 16, 0.78 + launchPower * 0.58);
+            playSplash(0.85 + launchPower * 0.42);
+            haptic('medium');
+            if (!firstJumpDone) {
+              firstJumpDone = true;
+              hintBar.classList.add('hidden');
+            }
           }
+          break;
         }
       }
 
       canvas.addEventListener('pointerup', endDrag);
       canvas.addEventListener('pointercancel', endDrag);
 
-      // --- Start / Reset ---
+      // --- Start / End Game ---
       function startGame() {
         ensureAudio();
-        score = 0;
         hearts = MAX_HEARTS;
-        combo = 0;
+        timeLeft2P = ROUND_DURATION_2P;
         shakeTime = 0;
         hitstop = 0;
         firstJumpDone = false;
-        chickens.length = 0;
+        birds.length = 0;
         particles.length = 0;
         floatTexts.length = 0;
         ripples.length = 0;
+        stork = null;
 
-        croc.x = W * 0.5;
-        croc.y = waterY + 5;
-        croc.vx = 0;
-        croc.vy = 0;
-        croc.state = 'water';
-        croc.jawOpen = 0;
-        croc.chompTimer = 0;
-        croc.cooldown = 0;
+        if (gameMode === 1) {
+          crocs = [createCroc(0, 'green', W * 0.5)];
+          hintBar.textContent = 'Тяни компактный кружок справа внизу и отпускай!';
+        } else {
+          crocs = [
+            createCroc(0, 'green', W * 0.38),
+            createCroc(1, 'yellow', W * 0.62)
+          ];
+          hintBar.textContent = 'Зелёный — слева, Жёлтый — справа! 60 секунд на охоту!';
+        }
 
-        sling.active = false;
-        sling.targetPx = 0;
-        sling.targetPy = 0;
-        sling.px = 0;
-        sling.py = 0;
-        sling.valid = false;
-        sling.power = 0;
+        for (const cr of crocs) {
+          cr.y = waterY + 5;
+          const a = getFixedPadAnchor(cr.id);
+          cr.sling.anchorX = a.x;
+          cr.sling.anchorY = a.y;
+        }
 
         spawnTimer = 0.2;
-        jumpDecisionTimer = 0.9;
+        jumpDecisionTimer = 0.8;
+        storkTimer = 9 + Math.random() * 6;
 
-        for (let i = 0; i < 2; i++) spawnChicken();
+        const initialBirds = gameMode === 2 ? 3 : 2;
+        for (let i = 0; i < initialBirds; i++) spawnBankBird();
 
         running = true;
         updateHud();
@@ -1040,24 +1890,85 @@
 
       function endGame() {
         running = false;
-        sling.active = false;
-        sling.targetPx = 0;
-        sling.targetPy = 0;
-        if (score > best) {
-          best = score;
-          localStorage.setItem('croco_snap_best', String(best));
-          overSubtitle.textContent = 'Новый личный рекорд в джунглях!';
-        } else {
-          overSubtitle.textContent = 'Хитрые курицы прорвались через реку.';
+        for (const cr of crocs) {
+          cr.sling.active = false;
+          cr.sling.pointerId = null;
+          cr.sling.targetPx = 0;
+          cr.sling.targetPy = 0;
         }
-        finalScoreEl.textContent = score;
-        bestScoreEl.textContent = best;
+
+        if (gameMode === 1) {
+          const score = crocs[0].score;
+          if (score > best) {
+            best = score;
+            localStorage.setItem('croco_snap_best', String(best));
+            overSubtitle.textContent = 'Новый личный рекорд в джунглях!';
+          } else {
+            overSubtitle.textContent = 'Хитрые пернатые прорвались через реку.';
+          }
+          overEmoji.textContent = '🌅🐊';
+          overTitle.textContent = 'Птицы удрали!';
+          statBox1.className = 'stat-box';
+          statBox2.className = 'stat-box';
+          statLabel1.textContent = 'Счёт';
+          statVal1.textContent = score;
+          statLabel2.textContent = 'Рекорд';
+          statVal2.textContent = best;
+
+          if (LB_ENABLED && (score > 0 || best > 0)) {
+            overRankBanner.textContent = '🌍 Отправляем рекорд в мировой топ...';
+            overRankBanner.classList.add('visible');
+            submitGlobalScore(Math.max(score, best), false)
+              .then((info) => {
+                if (info) {
+                  overRankBanner.textContent = `🌍 Твоё место в мире: #${info.rank} из ${info.total}`;
+                  statVal2.textContent = info.best;
+                } else {
+                  overRankBanner.classList.remove('visible');
+                }
+              })
+              .catch(() => {
+                overRankBanner.textContent = '⚠️ Не удалось синхронизировать рейтинг';
+              });
+          } else {
+            overRankBanner.classList.remove('visible');
+          }
+        } else {
+          overRankBanner.classList.remove('visible');
+          const s1 = crocs[0].score;
+          const s2 = crocs[1].score;
+          if (s1 > s2) {
+            overEmoji.textContent = '🏆🐊';
+            overTitle.textContent = 'Победил Зелёный!';
+            overSubtitle.textContent = `Отрыв +${s1 - s2} очков — чистая победа!`;
+          } else if (s2 > s1) {
+            overEmoji.textContent = '🏆✨';
+            overTitle.textContent = 'Победил Жёлтый!';
+            overSubtitle.textContent = `Отрыв +${s2 - s1} очков — мощная охота!`;
+          } else {
+            overEmoji.textContent = '🤝🐊';
+            overTitle.textContent = 'Ничья!';
+            overSubtitle.textContent = 'Оба крокодила охотились на равных!';
+          }
+          statBox1.className = 'stat-box p1-box';
+          statBox2.className = 'stat-box p2-box';
+          statLabel1.textContent = 'Зелёный';
+          statVal1.textContent = s1;
+          statLabel2.textContent = 'Жёлтый';
+          statVal2.textContent = s2;
+        }
+
         overOverlay.classList.remove('hidden');
         haptic('error');
       }
 
       document.getElementById('startBtn').addEventListener('click', startGame);
       document.getElementById('restartBtn').addEventListener('click', startGame);
+      document.getElementById('backMenuBtn').addEventListener('click', () => {
+        overOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        haptic('light');
+      });
 
       // --- Update Loop ---
       function update(dt) {
@@ -1075,7 +1986,7 @@
 
         if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
 
-        updateSlingshotPhysics(dt);
+        for (const cr of crocs) updateCrocSling(cr, dt);
 
         // Particles
         for (let i = particles.length - 1; i >= 0; i--) {
@@ -1116,190 +2027,264 @@
 
         if (!running) return;
 
-        // Spawning & jump decisions
-        const diff = Math.min(1, score / 280);
+        // 2P countdown timer
+        if (gameMode === 2) {
+          const prevSec = Math.ceil(timeLeft2P);
+          timeLeft2P -= dt;
+          if (Math.ceil(timeLeft2P) !== prevSec) {
+            updateHud();
+            if (Math.ceil(timeLeft2P) <= 5 && timeLeft2P > 0) haptic('selection');
+          }
+          if (timeLeft2P <= 0) {
+            timeLeft2P = 0;
+            updateHud();
+            endGame();
+            return;
+          }
+        }
+
+        // Spawning bank birds
+        const total = getTotalScore();
+        const diff = Math.min(1, total / 320);
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
-          spawnChicken();
-          spawnTimer = 1.4 - diff * 0.6 + Math.random() * 0.9;
+          spawnBankBird();
+          const baseInt = gameMode === 2 ? 0.95 : 1.38;
+          spawnTimer = baseInt - diff * 0.45 + Math.random() * 0.75;
         }
 
         jumpDecisionTimer -= dt;
         if (jumpDecisionTimer <= 0) {
-          const ready = chickens.filter(c => c.state === 'graze');
-          const flying = chickens.filter(c => c.state === 'jump' || c.state === 'telegraph').length;
-          const maxSimultaneous = score >= 120 ? 3 : (score >= 40 ? 2 : 1);
+          const ready = birds.filter(b => b.state === 'graze');
+          const flying = birds.filter(b => b.state === 'jump' || b.state === 'telegraph').length;
+          const maxSimultaneous = gameMode === 2 ? 4 : (total >= 130 ? 3 : (total >= 45 ? 2 : 1));
           if (ready.length > 0 && flying < maxSimultaneous) {
             const pick = ready[Math.floor(Math.random() * ready.length)];
             pick.state = 'telegraph';
-            pick.timer = 0.68 - diff * 0.14 + Math.random() * 0.24;
-            playCluck(pick.type === 'fast' ? 1.22 : (pick.type === 'gold' ? 1.35 : 0.95 + Math.random() * 0.15));
+            pick.timer = 0.65 - diff * 0.12 + Math.random() * 0.22;
+            playBirdCall(pick.species);
           }
-          jumpDecisionTimer = 0.82 - diff * 0.32 + Math.random() * 0.78;
+          const baseJump = gameMode === 2 ? 0.58 : 0.84;
+          jumpDecisionTimer = baseJump - diff * 0.26 + Math.random() * 0.68;
         }
 
-        // Update Crocodile
-        if (croc.cooldown > 0) croc.cooldown -= dt;
-        if (croc.chompTimer > 0) croc.chompTimer -= dt;
-
-        if (croc.state === 'water') {
-          const bob = Math.sin(time * 2.6) * 3;
-          croc.y = waterY + 5 + bob;
-          if (sling.active && sling.valid) {
-            croc.angle = Math.atan2(sling.vy, sling.vx);
-            croc.jawOpen = clamp(sling.power * 0.9, 0.15, 0.95);
-          } else {
-            croc.jawOpen = Math.max(0, croc.jawOpen - dt * 5);
-            croc.angle = 0;
+        // Rare Stork spawning & update
+        if (!stork) {
+          storkTimer -= dt;
+          if (storkTimer <= 0) {
+            spawnStork();
           }
-        } else if (croc.state === 'air') {
-          croc.vy += GRAVITY * dt;
-          croc.x += croc.vx * dt;
-          croc.y += croc.vy * dt;
-          croc.angle = Math.atan2(croc.vy, croc.vx);
-
-          if (croc.x < 24) {
-            croc.x = 24;
-            croc.vx = Math.abs(croc.vx) * 0.55;
-          } else if (croc.x > W - 24) {
-            croc.x = W - 24;
-            croc.vx = -Math.abs(croc.vx) * 0.55;
+        } else {
+          stork.x += stork.vx * dt;
+          stork.wingPhase += dt * 7.5;
+          stork.y = stork.baseY + Math.sin(stork.wingPhase * 0.5) * 9;
+          if (stork.x < -75 || stork.x > W + 75) {
+            stork = null;
+            storkTimer = 14 + Math.random() * 11;
           }
+        }
 
-          // Check catches
-          const headX = croc.x + Math.cos(croc.angle) * 20;
-          const headY = croc.y + Math.sin(croc.angle) * 20;
-          const catchRadius = Math.max(40, Math.min(W, H) * 0.088);
+        // Update Crocodiles
+        for (const cr of crocs) {
+          if (cr.cooldown > 0) cr.cooldown -= dt;
+          if (cr.chompTimer > 0) cr.chompTimer -= dt;
 
-          for (let i = chickens.length - 1; i >= 0; i--) {
-            const c = chickens[i];
-            if (c.state !== 'jump') continue;
-            const dHead = Math.hypot(c.x - headX, c.y - headY);
-            const dBody = Math.hypot(c.x - croc.x, c.y - croc.y);
-            if (dHead < catchRadius || dBody < catchRadius * 0.85) {
-              croc.caughtInJump++;
-              croc.chompTimer = 0.22;
-              croc.jawOpen = 0;
-              combo++;
+          if (cr.state === 'water') {
+            const bob = Math.sin(time * 2.6 + cr.id * 1.9) * 3;
+            cr.y = waterY + 5 + bob;
+            if (cr.sling.active && cr.sling.valid) {
+              cr.angle = Math.atan2(cr.sling.vy, cr.sling.vx);
+              cr.jawOpen = clamp(cr.sling.power * 0.9, 0.15, 0.95);
+            } else {
+              cr.jawOpen = Math.max(0, cr.jawOpen - dt * 5);
+              cr.angle = 0;
+            }
+          } else if (cr.state === 'air') {
+            cr.vy += GRAVITY * dt;
+            cr.x += cr.vx * dt;
+            cr.y += cr.vy * dt;
+            cr.angle = Math.atan2(cr.vy, cr.vx);
 
-              const basePts = c.type === 'gold' ? 50 : (c.type === 'fast' ? 20 : 10);
-              const mult = Math.min(5, 1 + Math.floor((combo - 1) / 2));
-              const gained = basePts * mult;
-              score += gained;
+            if (cr.x < 24) {
+              cr.x = 24;
+              cr.vx = Math.abs(cr.vx) * 0.55;
+            } else if (cr.x > W - 24) {
+              cr.x = W - 24;
+              cr.vx = -Math.abs(cr.vx) * 0.55;
+            }
 
-              if (c.type === 'gold' && hearts < MAX_HEARTS) {
-                hearts++;
-                addFloatText(c.x, c.y - 26, '+1 ❤️', '#ff80ab', 18);
-              }
+            const headX = cr.x + Math.cos(cr.angle) * 20;
+            const headY = cr.y + Math.sin(cr.angle) * 20;
+            const catchRadius = Math.max(38, Math.min(W, H) * 0.084);
+            const textAccent = cr.palette === 'yellow' ? '#ffe082' : '#9cff9c';
 
-              const col = c.type === 'gold' ? '#ffd54f' : (c.type === 'fast' ? '#ff9e64' : '#ffffff');
-              spawnFeathers(c.x, c.y, col, c.type === 'gold');
-              addFloatText(
-                c.x,
-                c.y - 4,
-                croc.caughtInJump > 1 ? `ДВОЙНОЙ! +${gained}` : `+${gained}`,
-                c.type === 'gold' ? '#ffe082' : '#9cff9c',
-                croc.caughtInJump > 1 ? 22 : 19
+            // Check Stork catch (high-sky bonus!)
+            if (stork) {
+              const dStork = Math.min(
+                Math.hypot(stork.x - headX, stork.y - headY),
+                Math.hypot(stork.x - cr.x, stork.y - cr.y)
               );
+              if (dStork < catchRadius * 1.18) {
+                cr.caughtInJump++;
+                cr.chompTimer = 0.25;
+                cr.combo++;
+                const gained = 100;
+                cr.score += gained;
 
-              chickens.splice(i, 1);
-              playChomp(combo);
-              haptic(c.type === 'gold' || croc.caughtInJump > 1 ? 'heavy' : 'success');
-              shakeTime = 0.14;
-              hitstop = 0.036;
-              updateHud();
-            }
-          }
+                if (gameMode === 1 && hearts < MAX_HEARTS) {
+                  hearts++;
+                  addFloatText(stork.x, stork.y - 26, '+1 ❤️', '#ff80ab', 19);
+                }
 
-          // Splash back into water
-          if (croc.y >= waterY + 5 && croc.vy > 0) {
-            croc.state = 'water';
-            croc.x = clamp(croc.x, leftBankW + 30, rightBankX - 30);
-            croc.y = waterY + 5;
-            croc.vx = 0;
-            croc.vy = 0;
-            croc.cooldown = 0.1;
-            if (croc.caughtInJump === 0) {
-              combo = 0;
-              updateHud();
+                spawnFeathers(stork.x, stork.y, ['#ffffff', '#ffd54f', '#ff5252', '#263238'], true);
+                addFloatText(stork.x, stork.y, `АИСТ! +${gained}`, '#ffe082', 23);
+                stork = null;
+                storkTimer = 16 + Math.random() * 12;
+
+                playChomp(cr.combo, true);
+                haptic('heavy');
+                shakeTime = 0.2;
+                hitstop = 0.05;
+                updateHud();
+              }
             }
-            spawnSplash(croc.x, waterY, 20, 1.1);
-            playSplash(1.05);
-            haptic('light');
+
+            // Check bank birds catches
+            for (let i = birds.length - 1; i >= 0; i--) {
+              const b = birds[i];
+              if (b.state !== 'jump') continue;
+              const dHead = Math.hypot(b.x - headX, b.y - headY);
+              const dBody = Math.hypot(b.x - cr.x, b.y - cr.y);
+              if (dHead < catchRadius || dBody < catchRadius * 0.85) {
+                cr.caughtInJump++;
+                cr.chompTimer = 0.22;
+                cr.jawOpen = 0;
+                cr.combo++;
+
+                const cfg = SPECIES_CONFIG[b.species];
+                const mult = Math.min(4, 1 + Math.floor((cr.combo - 1) / 2));
+                const gained = cfg.points * mult;
+                cr.score += gained;
+
+                spawnFeathers(b.x, b.y, cfg.colors, b.species === 'turkey');
+                addFloatText(
+                  b.x,
+                  b.y - 4,
+                  cr.caughtInJump > 1 ? `ДВОЙНОЙ! +${gained}` : `+${gained}`,
+                  b.species === 'turkey' ? '#ffab91' : textAccent,
+                  cr.caughtInJump > 1 ? 21 : 18
+                );
+
+                birds.splice(i, 1);
+                playChomp(cr.combo, false);
+                haptic(cr.caughtInJump > 1 || b.species === 'turkey' ? 'heavy' : 'success');
+                shakeTime = 0.13;
+                hitstop = 0.032;
+                updateHud();
+              }
+            }
+
+            // Splash back into water
+            if (cr.y >= waterY + 5 && cr.vy > 0) {
+              cr.state = 'water';
+              cr.x = clamp(cr.x, leftBankW + 28, rightBankX - 28);
+              // Gentle separation in 2P so crocs don't stack completely on top of each other
+              if (gameMode === 2) {
+                const other = crocs[1 - cr.id];
+                if (other && other.state === 'water' && Math.abs(cr.x - other.x) < 46) {
+                  const pushDir = cr.id === 0 ? -1 : 1;
+                  cr.x = clamp(other.x + pushDir * 52, leftBankW + 28, rightBankX - 28);
+                }
+              }
+              cr.y = waterY + 5;
+              cr.vx = 0;
+              cr.vy = 0;
+              cr.cooldown = 0.09;
+              if (cr.caughtInJump === 0) {
+                cr.combo = 0;
+                updateHud();
+              }
+              spawnSplash(cr.x, waterY, 18, 1.05);
+              playSplash(1.0);
+              haptic('light');
+            }
           }
         }
 
-        // Update Chickens
-        for (let i = chickens.length - 1; i >= 0; i--) {
-          const c = chickens[i];
-          if (c.state === 'enter') {
+        // Update Bank Birds
+        for (let i = birds.length - 1; i >= 0; i--) {
+          const b = birds[i];
+          if (b.state === 'enter') {
             const speed = 64;
-            const dx = c.targetX - c.x;
+            const dx = b.targetX - b.x;
             if (Math.abs(dx) < 4) {
-              c.x = c.targetX;
-              c.state = 'graze';
-              c.timer = 0.7 + Math.random() * 1.4;
+              b.x = b.targetX;
+              b.state = 'graze';
+              b.timer = 0.65 + Math.random() * 1.3;
             } else {
-              c.x += Math.sign(dx) * speed * dt;
-              c.dir = Math.sign(dx);
-              c.peckPhase += dt * 10;
+              b.x += Math.sign(dx) * speed * dt;
+              b.dir = Math.sign(dx);
+              b.peckPhase += dt * 10;
             }
-          } else if (c.state === 'graze') {
-            c.peckPhase += dt * 5.2;
-            c.timer -= dt;
-            if (c.timer <= 0) {
-              c.targetX = c.fromRight
-                ? rightBankX + 16 + Math.random() * (W - rightBankX - 34)
-                : 16 + Math.random() * (leftBankW - 34);
-              c.timer = 0.9 + Math.random() * 1.5;
+          } else if (b.state === 'graze') {
+            b.peckPhase += dt * 5.2;
+            b.timer -= dt;
+            if (b.timer <= 0) {
+              b.targetX = b.fromRight
+                ? rightBankX + 14 + Math.random() * (W - rightBankX - 30)
+                : 14 + Math.random() * (leftBankW - 30);
+              b.timer = 0.9 + Math.random() * 1.4;
             }
-            const dx = c.targetX - c.x;
+            const dx = b.targetX - b.x;
             if (Math.abs(dx) > 3) {
-              c.x += Math.sign(dx) * 32 * dt;
-              c.dir = Math.sign(dx);
+              b.x += Math.sign(dx) * 30 * dt;
+              b.dir = Math.sign(dx);
             } else {
-              c.dir = c.fromRight ? -1 : 1;
+              b.dir = b.fromRight ? -1 : 1;
             }
-          } else if (c.state === 'telegraph') {
-            c.timer -= dt;
-            c.dir = c.fromRight ? -1 : 1;
-            c.crouch = Math.min(1, c.crouch + dt * 3);
-            if (c.timer <= 0) {
-              launchChicken(c);
+          } else if (b.state === 'telegraph') {
+            b.timer -= dt;
+            b.dir = b.fromRight ? -1 : 1;
+            b.crouch = Math.min(1, b.crouch + dt * 3);
+            if (b.timer <= 0) {
+              launchBird(b);
             }
-          } else if (c.state === 'jump') {
-            c.vy += c.gravity * dt;
-            c.x += c.vx * dt;
-            c.y += c.vy * dt;
-            c.wingPhase += dt * 26;
+          } else if (b.state === 'jump') {
+            b.vy += b.gravity * dt;
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+            b.wingPhase += dt * (b.species === 'duck' ? 19 : (b.species === 'goose' ? 15 : 25));
 
-            const reachedOtherBank = c.fromRight
-              ? (c.x <= leftBankW && c.y >= bankY - 12 && c.vy > 0)
-              : (c.x >= rightBankX && c.y >= bankY - 12 && c.vy > 0);
+            const reachedOtherBank = b.fromRight
+              ? (b.x <= leftBankW && b.y >= bankY - 12 && b.vy > 0)
+              : (b.x >= rightBankX && b.y >= bankY - 12 && b.vy > 0);
 
             if (reachedOtherBank) {
-              c.y = bankY - 12;
-              c.state = 'escape';
-              c.vx = (c.fromRight ? -1 : 1) * 115;
-              c.vy = 0;
-              hearts--;
-              combo = 0;
-              shakeTime = 0.16;
-              addFloatText(c.x, c.y - 24, 'Ушла!', '#ff8a80', 17);
-              playMiss();
-              haptic('warning');
-              updateHud();
-              if (hearts <= 0) {
-                endGame();
+              b.y = bankY - 12;
+              b.state = 'escape';
+              b.vx = (b.fromRight ? -1 : 1) * 115;
+              b.vy = 0;
+
+              if (gameMode === 1) {
+                hearts--;
+                crocs[0].combo = 0;
+                shakeTime = 0.15;
+                addFloatText(b.x, b.y - 22, 'Ушла!', '#ff8a80', 16);
+                playMiss();
+                haptic('warning');
+                updateHud();
+                if (hearts <= 0) {
+                  endGame();
+                }
               }
-            } else if (c.y > H + 40) {
-              chickens.splice(i, 1);
+            } else if (b.y > H + 40) {
+              birds.splice(i, 1);
             }
-          } else if (c.state === 'escape') {
-            c.x += c.vx * dt;
-            c.peckPhase += dt * 16;
-            if (c.x < -40 || c.x > W + 40) {
-              chickens.splice(i, 1);
+          } else if (b.state === 'escape') {
+            b.x += b.vx * dt;
+            b.peckPhase += dt * 16;
+            if (b.x < -45 || b.x > W + 45) {
+              birds.splice(i, 1);
             }
           }
         }
@@ -1324,7 +2309,7 @@
         // Moon / Sun
         const orbX = W * 0.72;
         const orbY = H * 0.20;
-        const orbR = Math.min(W, H) * 0.082;
+        const orbR = Math.min(W, H) * 0.08;
         const glow = ctx.createRadialGradient(orbX, orbY, orbR * 0.2, orbX, orbY, orbR * 2.6);
         if (theme === 'dusk') {
           glow.addColorStop(0, 'rgba(255, 224, 150, 0.95)');
@@ -1345,7 +2330,7 @@
         ctx.arc(orbX, orbY, orbR * 0.65, 0, Math.PI * 2);
         ctx.fill();
 
-        // Soft drifting clouds
+        // Clouds
         ctx.fillStyle = theme === 'dusk' ? 'rgba(255, 195, 170, 0.14)' : 'rgba(255, 255, 255, 0.45)';
         for (const cl of clouds) {
           const cx = cl.x * W;
@@ -1382,9 +2367,9 @@
         ctx.closePath();
         ctx.fill();
 
-        drawVine(W * 0.06, H * 0.25, 0.2);
-        drawVine(W * 0.14, H * 0.18, 1.4);
-        drawVine(W * 0.92, H * 0.24, 2.3);
+        drawVine(W * 0.06, H * 0.24, 0.2);
+        drawVine(W * 0.14, H * 0.17, 1.4);
+        drawVine(W * 0.92, H * 0.23, 2.3);
         drawVine(W * 0.84, H * 0.15, 3.6);
 
         for (const f of fireflies) {
@@ -1514,311 +2499,293 @@
         }
       }
 
-      // Dedicated visual Slingshot Handle Pad in the river
-      function drawSlingshotPad() {
-        if (!running || croc.state !== 'water') return;
-
-        const ax = sling.anchorX;
-        const ay = sling.anchorY;
-        const kx = ax + sling.px;
-        const ky = ay + sling.py;
-        const ringR = padMaxPull * 0.78;
+      // Compact Fixed Slingshot Pad (never moves around!)
+      function drawSlingshotPad(cr) {
+        if (!running) return;
+        const s = cr.sling;
+        const ax = s.anchorX;
+        const ay = s.anchorY;
+        const kx = ax + s.px;
+        const ky = ay + s.py;
+        const isYellow = cr.palette === 'yellow';
+        const isReady = cr.state === 'water';
 
         ctx.save();
+        if (!isReady) ctx.globalAlpha = 0.35;
 
-        // Outer pull boundary ring (subtle translucent circle in the river)
-        ctx.fillStyle = sling.active ? 'rgba(10, 26, 34, 0.34)' : 'rgba(10, 26, 34, 0.22)';
+        // Compact translucent ring
+        ctx.fillStyle = s.active ? 'rgba(10, 26, 34, 0.42)' : 'rgba(10, 26, 34, 0.26)';
         ctx.beginPath();
-        ctx.arc(ax, ay, ringR, 0, Math.PI * 2);
+        ctx.arc(ax, ay, padRingR, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = sling.active ? 'rgba(255, 224, 130, 0.36)' : 'rgba(255, 255, 255, 0.22)';
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = s.active
+          ? (isYellow ? 'rgba(255, 224, 130, 0.65)' : 'rgba(120, 240, 165, 0.65)')
+          : (isYellow ? 'rgba(255, 224, 130, 0.32)' : 'rgba(120, 240, 165, 0.32)');
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 5]);
         ctx.beginPath();
-        ctx.arc(ax, ay, ringR, 0, Math.PI * 2);
+        ctx.arc(ax, ay, padRingR, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Power gauge arc around the pad when aiming
-        if (sling.active && sling.valid) {
-          const powerHue = Math.round(125 - sling.power * 105); // green -> yellow -> orange-red
-          ctx.strokeStyle = `hsla(${powerHue}, 92%, 62%, 0.9)`;
-          ctx.lineWidth = 4;
+        // Power gauge arc
+        if (s.active && s.valid) {
+          const powerHue = Math.round(125 - s.power * 105);
+          ctx.strokeStyle = `hsla(${powerHue}, 92%, 62%, 0.92)`;
+          ctx.lineWidth = 3.5;
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.arc(ax, ay, ringR, Math.PI * 0.5 - sling.power * Math.PI * 0.85, Math.PI * 0.5 + sling.power * Math.PI * 0.85);
+          ctx.arc(ax, ay, padRingR, Math.PI * 0.5 - s.power * Math.PI * 0.85, Math.PI * 0.5 + s.power * Math.PI * 0.85);
           ctx.stroke();
         }
 
-        // Elastic slingshot bands from two side posts of the pad to the pulled knob
-        const postSpan = 22;
-        if (sling.active && Math.hypot(sling.px, sling.py) > 6) {
-          const bandCol = sling.valid
-            ? `hsla(${Math.round(115 - sling.power * 90)}, 92%, 64%, 0.85)`
+        // Elastic slingshot bands
+        const postSpan = 15;
+        if (s.active && Math.hypot(s.px, s.py) > 5) {
+          const bandCol = s.valid
+            ? `hsla(${Math.round(115 - s.power * 90)}, 92%, 64%, 0.88)`
             : 'rgba(255, 255, 255, 0.35)';
           ctx.strokeStyle = bandCol;
-          ctx.lineWidth = 4.5 - sling.power * 1.4;
+          ctx.lineWidth = 3.6 - s.power * 1.1;
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(ax - postSpan, ay - 4);
+          ctx.moveTo(ax - postSpan, ay - 3);
           ctx.lineTo(kx, ky);
-          ctx.lineTo(ax + postSpan, ay - 4);
+          ctx.lineTo(ax + postSpan, ay - 3);
           ctx.stroke();
         }
 
-        // Center anchor dot (cancel zone reference)
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        // Center dot
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
         ctx.beginPath();
-        ctx.arc(ax, ay, 5, 0, Math.PI * 2);
+        ctx.arc(ax, ay, 3.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Animated "pull down" cue before first jump
-        if (!firstJumpDone && !sling.active) {
-          const slide = (Math.sin(time * 3.4) * 0.5 + 0.5);
-          const cueY = ay + 28 + slide * 24;
-          ctx.strokeStyle = `rgba(255, 224, 130, ${(0.85 - slide * 0.5).toFixed(2)})`;
-          ctx.lineWidth = 3;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(ax - 8, cueY - 6);
-          ctx.lineTo(ax, cueY + 2);
-          ctx.lineTo(ax + 8, cueY - 6);
-          ctx.stroke();
-        }
+        // Compact grabbable knob
+        const pulse = !s.active && isReady ? (1 + Math.sin(time * 3.6 + cr.id) * 0.05) : 1.05;
+        const r = padKnobR * pulse;
 
-        // Grabbable round handle (the "button" you pull)
-        const pulse = !sling.active ? (1 + Math.sin(time * 3.6) * 0.06) : 1.06;
-        const knobR = 25 * pulse;
-
-        // Soft glow behind knob
-        const knobGlow = ctx.createRadialGradient(kx, ky, 4, kx, ky, knobR * 1.6);
-        knobGlow.addColorStop(0, sling.valid ? 'rgba(255, 224, 130, 0.55)' : 'rgba(92, 230, 140, 0.42)');
-        knobGlow.addColorStop(1, 'rgba(92, 230, 140, 0)');
-        ctx.fillStyle = knobGlow;
-        ctx.beginPath();
-        ctx.arc(kx, ky, knobR * 1.6, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Knob fill
-        const knobGrad = ctx.createLinearGradient(kx, ky - knobR, kx, ky + knobR);
-        if (sling.active && sling.valid) {
-          knobGrad.addColorStop(0, '#ffe082');
-          knobGrad.addColorStop(1, '#ff9800');
+        const knobGrad = ctx.createLinearGradient(kx, ky - r, kx, ky + r);
+        if (s.active && s.valid) {
+          knobGrad.addColorStop(0, '#fff176');
+          knobGrad.addColorStop(1, '#ff8f00');
+        } else if (isYellow) {
+          knobGrad.addColorStop(0, '#ffd54f');
+          knobGrad.addColorStop(1, '#d68910');
         } else {
           knobGrad.addColorStop(0, '#58d68d');
           knobGrad.addColorStop(1, '#1e8449');
         }
         ctx.fillStyle = knobGrad;
         ctx.beginPath();
-        ctx.arc(kx, ky, knobR, 0, Math.PI * 2);
+        ctx.arc(kx, ky, r, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Icon inside knob: aim arrow when pulling, pull-down chevrons when idle
+        // Arrow / pull icon inside knob
         ctx.save();
         ctx.translate(kx, ky);
-        if (sling.active && sling.valid) {
-          ctx.rotate(Math.atan2(sling.vy, sling.vx));
+        if (s.active && s.valid) {
+          ctx.rotate(Math.atan2(s.vy, s.vx));
           ctx.fillStyle = '#1b1a00';
           ctx.beginPath();
-          ctx.moveTo(10, 0);
-          ctx.lineTo(-6, -7);
-          ctx.lineTo(-3, 0);
-          ctx.lineTo(-6, 7);
+          ctx.moveTo(7.5, 0);
+          ctx.lineTo(-4.5, -5.2);
+          ctx.lineTo(-2, 0);
+          ctx.lineTo(-4.5, 5.2);
           ctx.closePath();
           ctx.fill();
         } else {
-          ctx.strokeStyle = '#fff';
-          ctx.lineWidth = 2.6;
+          ctx.strokeStyle = isYellow ? '#2b1d00' : '#fff';
+          ctx.lineWidth = 2.2;
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
           ctx.beginPath();
-          ctx.moveTo(-7, -3);
-          ctx.lineTo(0, 4);
-          ctx.lineTo(7, -3);
-          ctx.moveTo(-5, 4);
-          ctx.lineTo(0, 9);
-          ctx.lineTo(5, 4);
+          ctx.moveTo(-5, -2);
+          ctx.lineTo(0, 3);
+          ctx.lineTo(5, -2);
+          ctx.moveTo(-4, 3);
+          ctx.lineTo(0, 7);
+          ctx.lineTo(4, 3);
           ctx.stroke();
         }
         ctx.restore();
 
-        // Percentage power label when aiming
-        if (sling.active && sling.valid) {
-          ctx.font = '800 12px -apple-system, BlinkMacSystemFont, sans-serif';
+        // Compact percentage label above ring
+        if (s.active && s.valid) {
+          ctx.font = '800 11px -apple-system, BlinkMacSystemFont, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillStyle = '#ffe082';
-          ctx.fillText(`${Math.round(sling.power * 100)}%`, ax, ay - ringR - 7);
-        } else if (sling.active) {
-          ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = 'rgba(255,255,255,0.75)';
-          ctx.fillText('Тяни вниз ↓', ax, ay - ringR - 7);
+          ctx.fillText(`${Math.round(s.power * 100)}%`, ax, ay - padRingR - 6);
         }
 
         ctx.restore();
       }
 
-      function drawTrajectoryPreview() {
-        if (!sling.active || !sling.valid || croc.state !== 'water') return;
+      function drawTrajectoryPreview(cr) {
+        const s = cr.sling;
+        if (!s.active || !s.valid || cr.state !== 'water') return;
 
-        const powerHue = Math.round(120 - sling.power * 90);
-        const steps = 15;
+        const isYellow = cr.palette === 'yellow';
+        const steps = 16;
         for (let i = 1; i <= steps; i++) {
-          const t = i * 0.048;
-          const px = croc.x + sling.vx * t;
-          const py = croc.y + sling.vy * t + 0.5 * GRAVITY * t * t;
+          const t = i * 0.046;
+          const px = cr.x + s.vx * t;
+          const py = cr.y + s.vy * t + 0.5 * GRAVITY * t * t;
           if (py > waterY + 8) break;
           const alpha = (1 - i / (steps + 2)) * 0.92;
-          const r = Math.max(2.4, 5.6 - i * 0.22);
+          const r = Math.max(2.2, 5.2 - i * 0.2);
 
-          ctx.fillStyle = `hsla(${powerHue}, 95%, 72%, ${alpha.toFixed(2)})`;
+          ctx.fillStyle = isYellow
+            ? `rgba(255, 224, 110, ${alpha.toFixed(2)})`
+            : `rgba(130, 255, 175, ${alpha.toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(px, py, r, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      function drawCrocodile() {
+      function drawCrocodile(cr) {
         ctx.save();
-        ctx.translate(croc.x, croc.y);
+        ctx.translate(cr.x, cr.y);
 
-        const bodyColor = '#3fa34d';
-        const darkGreen = '#246b31';
-        const bellyColor = '#c5e898';
+        const isYellow = cr.palette === 'yellow';
+        const bodyColor = isYellow ? '#f1b82d' : '#3fa34d';
+        const darkColor = isYellow ? '#b57b10' : '#246b31';
+        const bellyColor = isYellow ? '#fff3b0' : '#c5e898';
 
-        if (croc.state === 'water') {
-          if (sling.active && sling.valid) {
-            ctx.translate(-Math.cos(croc.angle) * sling.power * 9, -Math.sin(croc.angle) * sling.power * 6);
+        if (cr.state === 'water') {
+          if (cr.sling.active && cr.sling.valid) {
+            ctx.translate(-Math.cos(cr.angle) * cr.sling.power * 8, -Math.sin(cr.angle) * cr.sling.power * 5);
           }
 
-          ctx.fillStyle = 'rgba(10, 40, 28, 0.55)';
+          ctx.fillStyle = isYellow ? 'rgba(55, 42, 10, 0.5)' : 'rgba(10, 40, 28, 0.55)';
           ctx.beginPath();
-          ctx.ellipse(0, 6, 36, 12, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 6, 34, 11, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = darkGreen;
-          for (let sx = -24; sx <= 16; sx += 10) {
+          ctx.fillStyle = darkColor;
+          for (let sx = -22; sx <= 14; sx += 9) {
             ctx.beginPath();
-            ctx.arc(sx, -1, 5.5, Math.PI, 0);
+            ctx.arc(sx, -1, 5, Math.PI, 0);
             ctx.fill();
           }
 
           ctx.fillStyle = bodyColor;
           ctx.beginPath();
-          ctx.ellipse(0, 0, 32, 10, 0, Math.PI, 0);
+          ctx.ellipse(0, 0, 30, 9.5, 0, Math.PI, 0);
           ctx.fill();
 
-          const lookX = sling.active && sling.valid ? Math.cos(croc.angle) * 2.6 : 0;
-          const lookY = sling.active && sling.valid ? Math.sin(croc.angle) * 2.6 : -1;
+          const lookX = cr.sling.active && cr.sling.valid ? Math.cos(cr.angle) * 2.5 : 0;
+          const lookY = cr.sling.active && cr.sling.valid ? Math.sin(cr.angle) * 2.5 : -1;
 
-          for (const ex of [-9, 9]) {
+          for (const ex of [-8.5, 8.5]) {
             ctx.fillStyle = bodyColor;
             ctx.beginPath();
-            ctx.arc(ex, -8, 7.5, 0, Math.PI * 2);
+            ctx.arc(ex, -7.5, 7, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.fillStyle = '#fff59d';
+            ctx.fillStyle = '#fff9c4';
             ctx.beginPath();
-            ctx.arc(ex, -8.5, 5.2, 0, Math.PI * 2);
+            ctx.arc(ex, -8, 4.8, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.fillStyle = '#111';
             ctx.beginPath();
-            ctx.ellipse(ex + lookX, -8.5 + lookY, 1.8, 3.6, 0, 0, Math.PI * 2);
+            ctx.ellipse(ex + lookX, -8 + lookY, 1.7, 3.4, 0, 0, Math.PI * 2);
             ctx.fill();
           }
         } else {
-          ctx.rotate(croc.angle);
-          const flipY = Math.cos(croc.angle) < 0 ? -1 : 1;
+          ctx.rotate(cr.angle);
+          const flipY = Math.cos(cr.angle) < 0 ? -1 : 1;
           ctx.scale(1, flipY);
 
-          const wag = Math.sin(time * 22) * 5;
-          ctx.fillStyle = darkGreen;
+          const wag = Math.sin(time * 22 + cr.id) * 5;
+          ctx.fillStyle = darkColor;
           ctx.beginPath();
-          ctx.moveTo(-18, -4);
-          ctx.quadraticCurveTo(-36, wag, -50, wag * 0.8);
-          ctx.quadraticCurveTo(-34, 8 + wag * 0.4, -16, 8);
+          ctx.moveTo(-17, -4);
+          ctx.quadraticCurveTo(-34, wag, -48, wag * 0.8);
+          ctx.quadraticCurveTo(-32, 8 + wag * 0.4, -15, 8);
           ctx.closePath();
           ctx.fill();
 
-          ctx.fillStyle = darkGreen;
+          ctx.fillStyle = darkColor;
           ctx.beginPath();
-          ctx.ellipse(-12, 11, 7, 4, 0.5, 0, Math.PI * 2);
-          ctx.ellipse(6, 11, 7, 4, -0.4, 0, Math.PI * 2);
+          ctx.ellipse(-11, 10, 6.5, 3.8, 0.5, 0, Math.PI * 2);
+          ctx.ellipse(6, 10, 6.5, 3.8, -0.4, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = bodyColor;
           ctx.beginPath();
-          ctx.ellipse(-4, 0, 24, 12, 0, 0, Math.PI * 2);
+          ctx.ellipse(-4, 0, 23, 11.5, 0, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = bellyColor;
           ctx.beginPath();
-          ctx.ellipse(-2, 6, 18, 5, 0, 0, Math.PI);
+          ctx.ellipse(-2, 5.5, 17, 4.8, 0, 0, Math.PI);
           ctx.fill();
 
-          ctx.fillStyle = darkGreen;
-          for (let rx = -20; rx <= 6; rx += 8) {
+          ctx.fillStyle = darkColor;
+          for (let rx = -19; rx <= 5; rx += 8) {
             ctx.beginPath();
-            ctx.moveTo(rx - 3, -10);
-            ctx.lineTo(rx, -16);
-            ctx.lineTo(rx + 4, -10);
+            ctx.moveTo(rx - 3, -9.5);
+            ctx.lineTo(rx, -15);
+            ctx.lineTo(rx + 4, -9.5);
             ctx.closePath();
             ctx.fill();
           }
 
-          const jawAngle = croc.chompTimer > 0 ? 0.06 : 0.46;
+          const jawAngle = cr.chompTimer > 0 ? 0.06 : 0.46;
 
           ctx.save();
-          ctx.translate(12, 2);
+          ctx.translate(11, 2);
           ctx.rotate(jawAngle * 0.85);
           ctx.fillStyle = bodyColor;
           ctx.beginPath();
-          ctx.roundRect(0, -3, 24, 8, 4);
+          ctx.roundRect(0, -3, 23, 7.5, 4);
           ctx.fill();
           ctx.fillStyle = '#fff';
-          for (let tx = 5; tx <= 19; tx += 6) {
+          for (let tx = 5; tx <= 18; tx += 6) {
             ctx.beginPath();
             ctx.moveTo(tx - 2, -2);
-            ctx.lineTo(tx, -7);
+            ctx.lineTo(tx, -6.5);
             ctx.lineTo(tx + 2, -2);
             ctx.fill();
           }
           ctx.restore();
 
           ctx.save();
-          ctx.translate(12, -2);
+          ctx.translate(11, -2);
           ctx.rotate(-jawAngle);
           ctx.fillStyle = bodyColor;
           ctx.beginPath();
-          ctx.roundRect(0, -7, 26, 9, 5);
+          ctx.roundRect(0, -6.5, 25, 8.5, 5);
           ctx.fill();
-          ctx.fillStyle = darkGreen;
+          ctx.fillStyle = darkColor;
           ctx.beginPath();
-          ctx.arc(21, -4, 1.8, 0, Math.PI * 2);
+          ctx.arc(20, -3.5, 1.7, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = '#fff';
-          for (let tx = 6; tx <= 20; tx += 6) {
+          for (let tx = 6; tx <= 19; tx += 6) {
             ctx.beginPath();
             ctx.moveTo(tx - 2, 1);
-            ctx.lineTo(tx, 6);
+            ctx.lineTo(tx, 5.5);
             ctx.lineTo(tx + 2, 1);
             ctx.fill();
           }
           ctx.restore();
 
-          ctx.fillStyle = '#fff59d';
+          ctx.fillStyle = '#fff9c4';
           ctx.beginPath();
-          ctx.arc(11, -10, 5, 0, Math.PI * 2);
+          ctx.arc(10.5, -9.5, 4.8, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = '#111';
           ctx.beginPath();
-          ctx.arc(12.5, -10, 2.2, 0, Math.PI * 2);
+          ctx.arc(12, -9.5, 2.1, 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -1826,26 +2793,27 @@
       }
 
       function drawWaterSurfaceForeground() {
-        ctx.fillStyle = theme === 'dusk' ? 'rgba(20, 72, 92, 0.58)' : 'rgba(35, 165, 185, 0.48)';
+        ctx.fillStyle = theme === 'dusk' ? 'rgba(20, 72, 92, 0.56)' : 'rgba(35, 165, 185, 0.46)';
         ctx.beginPath();
         ctx.moveTo(leftBankW - 6, waterY + 6);
         for (let x = leftBankW - 6; x <= rightBankX + 6; x += 14) {
           const wy = waterY + 6 + Math.sin(x * 0.06 + time * 4) * 2.5;
           ctx.lineTo(x, wy);
         }
-        ctx.lineTo(rightBankX + 6, waterY + 26);
-        ctx.lineTo(leftBankW - 6, waterY + 26);
+        ctx.lineTo(rightBankX + 6, waterY + 24);
+        ctx.lineTo(leftBankW - 6, waterY + 24);
         ctx.closePath();
         ctx.fill();
       }
 
-      function drawChicken(c) {
+      // --- Diverse Bird Renderers ---
+      function drawBird(b) {
         ctx.save();
-        const peckDip = c.state === 'graze' && Math.sin(c.peckPhase) > 0.6 ? 4 : 0;
-        const hopY = c.state === 'escape' ? Math.abs(Math.sin(c.peckPhase)) * -6 : 0;
-        ctx.translate(c.x, c.y + hopY + c.crouch * 4);
+        const peckDip = b.state === 'graze' && Math.sin(b.peckPhase) > 0.6 ? 4 : 0;
+        const hopY = b.state === 'escape' ? Math.abs(Math.sin(b.peckPhase)) * -6 : 0;
+        ctx.translate(b.x, b.y + hopY + b.crouch * 4);
 
-        if (c.state === 'telegraph') {
+        if (b.state === 'telegraph') {
           const pulse = 1 + Math.sin(time * 24) * 0.16;
           ctx.save();
           ctx.scale(pulse, pulse);
@@ -1854,87 +2822,322 @@
           ctx.lineWidth = 2.5;
           ctx.font = '900 18px sans-serif';
           ctx.textAlign = 'center';
-          ctx.strokeText('!', 0, -24);
-          ctx.fillText('!', 0, -24);
+          ctx.strokeText('!', 0, -26);
+          ctx.fillText('!', 0, -26);
           ctx.restore();
         }
 
-        ctx.scale(c.dir, 1);
-        if (c.state === 'telegraph') {
+        ctx.scale(b.dir, 1);
+        if (b.state === 'telegraph') {
           ctx.scale(1.12, 0.86);
-        } else if (c.state === 'jump') {
-          ctx.rotate(clamp(c.vy * 0.00055 * c.dir, -0.45, 0.45));
+        } else if (b.state === 'jump') {
+          ctx.rotate(clamp(b.vy * 0.00052 * b.dir, -0.45, 0.45));
         }
 
-        const bodyCol = c.type === 'gold' ? '#ffd54f' : (c.type === 'fast' ? '#f59e56' : '#fffaf0');
-        const wingCol = c.type === 'gold' ? '#ffb300' : (c.type === 'fast' ? '#d97236' : '#e6dcc8');
+        const flap = b.state === 'jump' ? Math.sin(b.wingPhase) * 0.95 : 0.12;
 
-        if (c.type === 'gold') {
-          ctx.fillStyle = 'rgba(255, 224, 102, 0.28)';
-          ctx.beginPath();
-          ctx.arc(0, 0, 22, 0, Math.PI * 2);
-          ctx.fill();
+        if (b.species === 'duck') {
+          drawDuckShape(flap, peckDip);
+        } else if (b.species === 'goose') {
+          drawGooseShape(flap, peckDip);
+        } else if (b.species === 'turkey') {
+          drawTurkeyShape(flap, peckDip);
+        } else {
+          drawChickenShape(flap, peckDip);
         }
 
+        ctx.restore();
+      }
+
+      function drawChickenShape(flap, peckDip) {
+        // Legs
         ctx.strokeStyle = '#f5a623';
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.1;
         ctx.beginPath();
-        ctx.moveTo(-3, 9);
-        ctx.lineTo(-4, 15);
-        ctx.moveTo(4, 9);
-        ctx.lineTo(5, 15);
+        ctx.moveTo(-3, 9); ctx.lineTo(-4, 15);
+        ctx.moveTo(4, 9);  ctx.lineTo(5, 15);
         ctx.stroke();
-
-        ctx.fillStyle = wingCol;
+        // Tail
+        ctx.fillStyle = '#e6dcc8';
         ctx.beginPath();
-        ctx.moveTo(-11, 0);
-        ctx.lineTo(-20, -8);
-        ctx.lineTo(-16, 4);
-        ctx.closePath();
+        ctx.moveTo(-11, 0); ctx.lineTo(-19, -7); ctx.lineTo(-15, 4); ctx.closePath();
         ctx.fill();
-
-        ctx.fillStyle = bodyCol;
+        // Body
+        ctx.fillStyle = '#fffaf0';
         ctx.beginPath();
-        ctx.ellipse(0, 2, 14, 10.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 2, 13.5, 10, 0, 0, Math.PI * 2);
         ctx.fill();
-
+        // Wing
         ctx.save();
         ctx.translate(-1, 1);
-        const flap = c.state === 'jump' ? Math.sin(c.wingPhase) * 0.95 : 0.12;
         ctx.rotate(flap);
-        ctx.fillStyle = wingCol;
+        ctx.fillStyle = '#e6dcc8';
         ctx.beginPath();
-        ctx.ellipse(0, 2, 8, 5, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(0, 2, 7.5, 4.8, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        // Head
+        ctx.save();
+        ctx.translate(10, -5 + peckDip);
+        ctx.fillStyle = '#fffaf0';
+        ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e53935';
+        ctx.beginPath(); ctx.arc(-1, -7.2, 2.8, 0, Math.PI * 2); ctx.arc(2.5, -6.5, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff9800';
+        ctx.beginPath(); ctx.moveTo(6, -1.5); ctx.lineTo(12, 0.5); ctx.lineTo(6, 2.6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#1a1a1a';
+        ctx.beginPath(); ctx.arc(2.5, -1.5, 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawDuckShape(flap, peckDip) {
+        // Orange webbed feet
+        ctx.strokeStyle = '#ff7043';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-2, 9); ctx.lineTo(-4, 15);
+        ctx.moveTo(4, 9);  ctx.lineTo(6, 15);
+        ctx.stroke();
+        // Sleek brown mallard body
+        ctx.fillStyle = '#795548';
+        ctx.beginPath();
+        ctx.ellipse(-1, 2, 16, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // White collar ring
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(9.5, -1.5, 5.2, 0.4, 2.2);
+        ctx.stroke();
+        // Wing with blue speculum stripe
+        ctx.save();
+        ctx.translate(-2, 1);
+        ctx.rotate(flap);
+        ctx.fillStyle = '#5d4037';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 10, 5, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#29b6f6';
+        ctx.fillRect(-3, 1, 6, 2.2);
+        ctx.restore();
+        // Emerald green head + flat yellow bill
+        ctx.save();
+        ctx.translate(12, -5.5 + peckDip);
+        ctx.fillStyle = '#1b8a4b';
+        ctx.beginPath(); ctx.arc(0, 0, 6.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffca28';
+        ctx.beginPath(); ctx.roundRect(4.5, -1.5, 10, 4.6, 2.2); ctx.fill();
+        ctx.fillStyle = '#111';
+        ctx.beginPath(); ctx.arc(2.2, -1.5, 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawGooseShape(flap, peckDip) {
+        // Orange legs
+        ctx.strokeStyle = '#fb8c00';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-3, 10); ctx.lineTo(-5, 17);
+        ctx.moveTo(4, 10);  ctx.lineTo(6, 17);
+        ctx.stroke();
+        // Large sleek grey-white body
+        ctx.fillStyle = '#cfd8dc';
+        ctx.beginPath();
+        ctx.ellipse(-2, 2, 18, 10, -0.05, 0, Math.PI * 2);
+        ctx.fill();
+        // Wing
+        ctx.save();
+        ctx.translate(-3, 0);
+        ctx.rotate(flap * 0.9);
+        ctx.fillStyle = '#90a4ae';
+        ctx.beginPath();
+        ctx.ellipse(0, 1, 13, 5.5, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        // Long graceful neck
+        ctx.strokeStyle = '#eceff1';
+        ctx.lineWidth = 6.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(9, 0);
+        ctx.quadraticCurveTo(15, -7, 17, -13 + peckDip);
+        ctx.stroke();
+        // Head & orange beak
+        ctx.save();
+        ctx.translate(18, -14 + peckDip);
+        ctx.fillStyle = '#eceff1';
+        ctx.beginPath(); ctx.arc(0, 0, 5.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff6d00';
+        ctx.beginPath(); ctx.moveTo(4, -2); ctx.lineTo(13, 0.5); ctx.lineTo(4, 2.8); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#111';
+        ctx.beginPath(); ctx.arc(1.5, -1.2, 1.4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawTurkeyShape(flap, peckDip) {
+        // Fanned black/bronze tail feathers behind body
+        ctx.save();
+        ctx.translate(-12, 0);
+        for (let a = -0.95; a <= 0.45; a += 0.28) {
+          ctx.save();
+          ctx.rotate(a);
+          ctx.fillStyle = '#1c1f24';
+          ctx.beginPath();
+          ctx.ellipse(-9, 0, 11, 3.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#8d6e63';
+          ctx.beginPath();
+          ctx.arc(-17, 0, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Dark legs
+        ctx.strokeStyle = '#5d4037';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-3, 11); ctx.lineTo(-4, 17);
+        ctx.moveTo(5, 11);  ctx.lineTo(6, 17);
+        ctx.stroke();
+
+        // Plump dark-black body with subtle iridescent sheen
+        ctx.fillStyle = '#1e2229';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 16.5, 12.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(100, 140, 160, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(2, -1, 10, 6, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wing
+        ctx.save();
+        ctx.translate(-1, 2);
+        ctx.rotate(flap);
+        ctx.fillStyle = '#2f3540';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 10, 6, -0.15, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
+        // Head + unmistakable red wattle/snood
         ctx.save();
-        ctx.translate(10, -5 + peckDip);
-        ctx.fillStyle = bodyCol;
-        ctx.beginPath();
-        ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
-        ctx.fill();
-
+        ctx.translate(13, -7 + peckDip);
+        ctx.fillStyle = '#37474f';
+        ctx.beginPath(); ctx.arc(0, 0, 6.2, 0, Math.PI * 2); ctx.fill();
+        // Red snood & wattle
         ctx.fillStyle = '#e53935';
         ctx.beginPath();
-        ctx.arc(-1, -7.5, 3, 0, Math.PI * 2);
-        ctx.arc(2.5, -6.8, 2.5, 0, Math.PI * 2);
+        ctx.arc(3.5, 4.5, 3.2, 0, Math.PI * 2);
+        ctx.arc(5.5, -2.5, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        // Beak
+        ctx.fillStyle = '#ffb74d';
+        ctx.beginPath(); ctx.moveTo(5, -1); ctx.lineTo(11, 1); ctx.lineTo(5, 2.8); ctx.closePath(); ctx.fill();
+        // Eye
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(1.8, -1.6, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111';
+        ctx.beginPath(); ctx.arc(2.2, -1.6, 1.0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Rare High-Flying Stork Bonus
+      function drawStork(st) {
+        ctx.save();
+        ctx.translate(st.x, st.y);
+
+        // Soft golden halo so player immediately notices the bonus bird in the sky
+        const halo = ctx.createRadialGradient(0, 0, 8, 0, 0, 42);
+        halo.addColorStop(0, 'rgba(255, 235, 130, 0.42)');
+        halo.addColorStop(1, 'rgba(255, 235, 130, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, 42, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = '#ff9800';
+        ctx.scale(st.dir, 1);
+        const wingY = Math.sin(st.wingPhase) * 18;
+
+        // Trailing long red legs
+        ctx.strokeStyle = '#ef5350';
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.moveTo(6, -1.5);
-        ctx.lineTo(12, 0.5);
-        ctx.lineTo(6, 2.8);
+        ctx.moveTo(-12, 3); ctx.lineTo(-34, 6);
+        ctx.moveTo(-10, 5); ctx.lineTo(-32, 10);
+        ctx.stroke();
+
+        // Back wing
+        ctx.fillStyle = '#e0e0e0';
+        ctx.beginPath();
+        ctx.moveTo(-4, -2);
+        ctx.quadraticCurveTo(-8, -18 - wingY * 0.7, -20, -10 - wingY * 0.8);
+        ctx.lineTo(4, -2);
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = '#1a1a1a';
+        // Sleek white stork body
+        ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(2.5, -1.5, 1.6, 0, Math.PI * 2);
+        ctx.ellipse(0, 1, 18, 7.5, 0, 0, Math.PI * 2);
         ctx.fill();
+
+        // Extended neck & head
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 5.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(12, 0);
+        ctx.lineTo(25, -4);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(26, -5, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Long sharp red beak
+        ctx.fillStyle = '#e53935';
+        ctx.beginPath();
+        ctx.moveTo(30, -6.5);
+        ctx.lineTo(45, -4.5);
+        ctx.lineTo(30, -2.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Eye
+        ctx.fillStyle = '#111';
+        ctx.beginPath();
+        ctx.arc(27, -6, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Front flapping wing with classic black stork tips
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.quadraticCurveTo(2, -6 + wingY, -16, -2 + wingY * 1.15);
+        ctx.quadraticCurveTo(-10, 3, 6, 2);
+        ctx.closePath();
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#263238';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-16, -2 + wingY * 1.15);
+        ctx.lineTo(-7, -1 + wingY * 0.85);
+        ctx.stroke();
+
         ctx.restore();
 
+        // Small "+100" sparkle tag above stork
+        ctx.save();
+        ctx.font = '800 11px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffe082';
+        ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+        ctx.lineWidth = 3;
+        ctx.strokeText('★ +100', st.x, st.y - 24);
+        ctx.fillText('★ +100', st.x, st.y - 24);
         ctx.restore();
       }
 
@@ -1995,25 +3198,32 @@
         }
 
         drawSkyAndJungle();
+        if (stork) drawStork(stork);
         drawBanksAndRiverBack();
-        drawTrajectoryPreview();
 
-        if (croc.state === 'water') {
-          drawCrocodile();
-          drawWaterSurfaceForeground();
-          drawSlingshotPad();
-        } else {
-          drawWaterSurfaceForeground();
-          drawCrocodile();
+        for (const cr of crocs) drawTrajectoryPreview(cr);
+
+        // Submerged crocs behind water crest
+        for (const cr of crocs) {
+          if (cr.state === 'water') drawCrocodile(cr);
+        }
+        drawWaterSurfaceForeground();
+
+        // Compact fixed pads drawn clearly over water
+        for (const cr of crocs) drawSlingshotPad(cr);
+
+        // Leaping crocs in front
+        for (const cr of crocs) {
+          if (cr.state === 'air') drawCrocodile(cr);
         }
 
-        for (const c of chickens) drawChicken(c);
+        for (const b of birds) drawBird(b);
         drawParticlesAndText();
 
         ctx.restore();
       }
 
-      // --- Main RAF Loop ---
+      // --- Main Loop ---
       let lastTs = performance.now();
       function loop(ts) {
         const dt = Math.min(0.04, (ts - lastTs) / 1000);
@@ -2025,9 +3235,8 @@
 
       window.addEventListener('resize', resize);
       resize();
-      croc.x = W * 0.5;
-      croc.y = waterY + 5;
-      bestScoreEl.textContent = best;
+      crocs[0].x = W * 0.5;
+      crocs[0].y = waterY + 5;
       syncToggleButtons();
       updateHud();
       requestAnimationFrame(loop);
